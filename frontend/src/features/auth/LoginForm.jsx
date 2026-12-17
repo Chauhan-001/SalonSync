@@ -1,18 +1,27 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
 import Button from '../../components/ui/Button.jsx'
 import PasswordField from '../../components/ui/PasswordField.jsx'
 import TextField from '../../components/ui/TextField.jsx'
 
+const apiBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/$/, '')
+
 function LoginForm() {
   const location = useLocation()
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState({})
   const [notice, setNotice] = useState(location.state?.notice || '')
+  const [noticeType, setNoticeType] = useState(location.state?.notice ? 'success' : '')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
+    if (isSubmitting) {
+      return
+    }
 
     const nextErrors = {}
     const trimmedEmail = email.trim()
@@ -29,24 +38,61 @@ function LoginForm() {
 
     setErrors(nextErrors)
     setNotice('')
+    setNoticeType('')
 
     if (Object.keys(nextErrors).length > 0) {
       return
     }
 
-    setNotice('The login form is ready; authentication will be connected later.')
+    setIsSubmitting(true)
+
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          email: trimmedEmail,
+          password,
+        }),
+      })
+      const result = await response.json()
+
+      if (!response.ok) {
+        setErrors({
+          email: result.errors?.email || '',
+          password: result.errors?.password || '',
+        })
+        setNotice(result.message || 'Could not sign in.')
+        setNoticeType('error')
+        return
+      }
+
+      const destination = result.user.role === 'owner' ? '/owner' : '/customer'
+      navigate(destination, {
+        replace: true,
+        state: { user: result.user },
+      })
+    } catch {
+      setNotice('Could not reach the server. Check that the backend is running and try again.')
+      setNoticeType('error')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   function handleEmailChange(event) {
     setEmail(event.target.value)
     setErrors((currentErrors) => ({ ...currentErrors, email: '' }))
     setNotice('')
+    setNoticeType('')
   }
 
   function handlePasswordChange(event) {
     setPassword(event.target.value)
     setErrors((currentErrors) => ({ ...currentErrors, password: '' }))
     setNotice('')
+    setNoticeType('')
   }
 
   return (
@@ -57,7 +103,12 @@ function LoginForm() {
         <p>Enter your details to continue.</p>
       </div>
 
-      <form className="login__form" onSubmit={handleSubmit} noValidate>
+      <form
+        className="login__form"
+        onSubmit={handleSubmit}
+        noValidate
+        aria-busy={isSubmitting}
+      >
         <TextField
           id="email"
           label="Email address"
@@ -79,12 +130,20 @@ function LoginForm() {
           error={errors.password}
         />
 
-        <Button type="submit" className="login__submit">
-          Sign in
-          <span aria-hidden="true">→</span>
+        <Button
+          type="submit"
+          className="login__submit"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? 'Signing in…' : 'Sign in'}
+          {!isSubmitting && <ArrowRight size={16} />}
         </Button>
 
-        <p className="login__note" role="status" aria-live="polite">
+        <p
+          className={`login__note${noticeType ? ` login__note--${noticeType}` : ''}`}
+          role="status"
+          aria-live="polite"
+        >
           {notice}
         </p>
       </form>

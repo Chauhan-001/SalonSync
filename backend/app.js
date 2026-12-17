@@ -1,7 +1,12 @@
 import cors from 'cors'
+import cookieParser from 'cookie-parser'
 import express from 'express'
 import db from './db.js'
 import authRouter from './routes/auth.js'
+import customerRouter from './routes/customer.js'
+import ownerRouter from './routes/owner.js'
+import billingRouter from './routes/billing.js'
+import gstRouter from './routes/gst.js'
 
 const app = express()
 
@@ -12,13 +17,18 @@ const frontendOrigins = [
   'http://127.0.0.1:5173',
 ]
 
-app.use(cors({ origin: frontendOrigins }))
+app.use(cors({ origin: frontendOrigins, credentials: true }))
+app.use(cookieParser())
 app.use(express.json({ limit: '10kb' }))
 app.use(express.urlencoded({ extended: true }))
 
 
 //auth
 app.use('/api/auth', authRouter)
+app.use('/api/owner', ownerRouter)
+app.use('/api/owner', billingRouter)
+app.use('/api/customer', customerRouter)
+app.use('/api/owner', gstRouter)
 
 
 //health

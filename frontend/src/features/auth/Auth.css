@@ -387,6 +387,14 @@ a {
   line-height: 1.5;
 }
 
+.login__note--error {
+  color: #a83243;
+}
+
+.login__note--success {
+  color: #286646;
+}
+
 .login__signup {
   margin: 25px 0 0;
   color: var(--color-muted);

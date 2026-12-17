@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
 import Button from '../../components/ui/Button.jsx'
 import PasswordField from '../../components/ui/PasswordField.jsx'
 import TextField from '../../components/ui/TextField.jsx'
@@ -141,6 +142,7 @@ function SignupForm() {
         />
 
         <TextField
+
           id="signup-email"
           label="Email address"
           type="email"
@@ -149,6 +151,7 @@ function SignupForm() {
             setEmail(event.target.value)
             clearError('email')
           }}
+
           placeholder="you@example.com"
           autoComplete="email"
           required
@@ -180,7 +183,6 @@ function SignupForm() {
           className="account-type"
           aria-describedby={errors.accountType ? 'account-type-error' : undefined}
         >
-          
           <legend className="account-type__legend">I am joining as</legend>
           <div className="account-type__options">
             <label
@@ -235,7 +237,7 @@ function SignupForm() {
           disabled={isSubmitting}
         >
           {isSubmitting ? 'Creating account…' : 'Create account'}
-          {!isSubmitting && <span aria-hidden="true">→</span>}
+          {!isSubmitting && <ArrowRight size={16} />}
         </Button>
 
         <p className="signup__note signup__note--error" role="status" aria-live="polite">

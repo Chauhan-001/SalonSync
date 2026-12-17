@@ -1,0 +1,61 @@
+import { memo } from 'react'
+import { NavLink } from 'react-router-dom'
+import {
+  LayoutDashboard,
+  Calendar,
+  Scissors,
+  Users,
+  Settings,
+  UserCheck,
+  Receipt,
+  Package,
+} from 'lucide-react'
+
+const iconMap = {
+  Dashboard: LayoutDashboard,
+  Appointments: Calendar,
+  Services: Scissors,
+  Customers: Users,
+  Staff: UserCheck,
+  Billing: Receipt,
+  Products: Package,
+  Settings: Settings,
+}
+
+const ownerLinks = [
+  { label: 'Dashboard', to: '/owner', icon: 'Dashboard' },
+  { label: 'Appointments', to: '/owner/appointments', icon: 'Appointments' },
+  { label: 'Services', to: '/owner/services', icon: 'Services' },
+  { label: 'Products', to: '/owner/products', icon: 'Products' },
+  { label: 'Customers', to: '/owner/customers', icon: 'Customers' },
+  { label: 'Staff', to: '/owner/staff', icon: 'Staff' },
+  { label: 'Billing', to: '/owner/billing/new', icon: 'Billing' },
+  { label: 'Settings', to: '/owner/settings', icon: 'Settings' },
+]
+
+function OwnerSidebar() {
+  return (
+    <aside className="owner-sidebar">
+      <nav aria-label="Owner navigation">
+        {ownerLinks.map((link) => {
+          const Icon = iconMap[link.label]
+          return (
+            <NavLink
+              key={link.label}
+              to={link.to}
+              end={link.to === '/owner'}
+              className={({ isActive }) =>
+                `owner-sidebar__link${isActive ? ' owner-sidebar__link--active' : ''}`
+              }
+            >
+              <span aria-hidden="true">{Icon && <Icon size={18} />}</span>
+              {link.label}
+            </NavLink>
+          )
+        })}
+      </nav>
+    </aside>
+  )
+}
+
+export default memo(OwnerSidebar)

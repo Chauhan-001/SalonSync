@@ -26,6 +26,18 @@ const userSchema = new mongoose.Schema(
       enum: ['customer', 'owner'],
       required: true,
     },
+    favorites: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    }],
+    resetPasswordToken: {
+      type: String,
+      default: '',
+    },
+    resetPasswordExpires: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true },
 )

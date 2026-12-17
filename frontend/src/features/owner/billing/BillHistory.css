@@ -1,0 +1,254 @@
+.bill-history-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+.bill-history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.bill-history-header__left h1 {
+  margin: 0 0 4px;
+  font-size: 24px;
+  font-weight: 600;
+  color: #31292f;
+}
+
+.bill-history-header__left p {
+  margin: 0;
+  color: #81777d;
+  font-size: 13px;
+}
+
+.bill-history-header__right {
+  display: flex;
+  gap: 10px;
+}
+
+.bill-history-error {
+  color: #a83243;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.bill-history-filters {
+  margin-bottom: 24px;
+}
+
+.bill-history-filter-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.bill-history-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bill-history-filter label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #31292f;
+}
+
+.bill-history-filter input,
+.bill-history-filter select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #e8e3e5;
+  border-radius: 8px;
+  outline: 0;
+  color: #31292f;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+
+.bill-history-filter input:focus,
+.bill-history-filter select:focus {
+  border-color: #b97d8e;
+  box-shadow: 0 0 0 3px rgb(185 125 142 / 13%);
+}
+
+.bill-history-filter--actions {
+  display: flex;
+  align-items: end;
+}
+
+.bill-history-summary {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.bill-history-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px;
+  border: 1px solid #e8e3e5;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.bill-history-stat__label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #81777d;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.bill-history-stat__value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #31292f;
+}
+
+.bill-history-list {
+  border: 1px solid #e8e3e5;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.bill-history-loading {
+  padding: 40px;
+  text-align: center;
+  color: #81777d;
+  font-size: 13px;
+}
+
+.bill-history-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.bill-history-table th,
+.bill-history-table td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid #f0eded;
+  font-size: 13px;
+}
+
+.bill-history-table th {
+  background: #f7f5f4;
+  font-weight: 600;
+  color: #31292f;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 11px;
+}
+
+.bill-history-table tr:last-child td {
+  border-bottom: none;
+}
+
+.bill-history-table tr:hover {
+  background: #fcf7f8;
+}
+
+.bill-history-bill-number {
+  font-weight: 700;
+  color: #31292f;
+  font-family: 'DM Sans', monospace;
+}
+
+.bill-history-customer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bill-history-customer span {
+  color: #31292f;
+  font-size: 13px;
+}
+
+.bill-history-customer-phone {
+  color: #81777d;
+  font-size: 11px;
+}
+
+.bill-history-payment-method {
+  font-size: 13px;
+  color: #31292f;
+  text-transform: capitalize;
+}
+
+.bill-history-status {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.bill-history-status--paid {
+  color: #286646;
+  background: #e8f4ea;
+}
+
+.bill-history-status--pending {
+  color: #8b682c;
+  background: #f8edda;
+}
+
+.bill-history-amount {
+  font-weight: 700;
+  color: #31292f;
+}
+
+.bill-history-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.bill-history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.bill-history-empty span {
+  font-size: 48px;
+}
+
+.bill-history-empty h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #31292f;
+}
+
+.bill-history-empty p {
+  margin: 0;
+  color: #81777d;
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  .bill-history-table {
+    font-size: 11px;
+  }
+
+  .bill-history-table th,
+  .bill-history-table td {
+    padding: 10px 8px;
+  }
+
+  .bill-history-summary {
+    flex-direction: column;
+  }
+}
