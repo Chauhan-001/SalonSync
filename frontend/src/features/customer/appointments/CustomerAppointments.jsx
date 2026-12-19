@@ -1,43 +1,33 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Square } from 'lucide-react'
 import './Appointments.css'
 import AppointmentRow from '../components/AppointmentRow.jsx'
 import CustomerModal from '../components/CustomerModal.jsx'
 import { apiRequest } from '../../../services/api.js'
+import { useApi } from '../../../hooks/useApi.js'
 import { formatTime } from '../../availabilityData.js'
 
 function CustomerAppointments() {
   const [activeTab, setActiveTab] = useState('upcoming')
   const [selectedAppointment, setSelectedAppointment] = useState(null)
-  const [appointments, setAppointments] = useState([])
   const [error, setError] = useState('')
   const [isCancelling, setIsCancelling] = useState(false)
   const [rescheduling, setRescheduling] = useState(null)
   const [rescheduleDate, setRescheduleDate] = useState('')
   const [rescheduleTime, setRescheduleTime] = useState('')
 
-  useEffect(() => {
-    let active = true
+  const { data: appointmentsData, refetch: refetchAppointments } = useApi(
+    async () => {
+      const result = await apiRequest('/api/customer/appointments')
+      return result.appointments.map((appointment) => ({
+        ...appointment,
+        time: formatTime(appointment.time),
+      }))
+    },
+    []
+  )
 
-    apiRequest('/api/customer/appointments')
-      .then((result) => {
-        if (!active) return
-        setAppointments(
-          result.appointments.map((appointment) => ({
-            ...appointment,
-            time: formatTime(appointment.time),
-          })),
-        )
-      })
-      .catch((requestError) => {
-        if (!active) return
-        setError(requestError.message)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [])
+  const appointments = useMemo(() => appointmentsData || [], [appointmentsData])
 
   const filteredAppointments = useMemo(
     () =>
@@ -57,7 +47,7 @@ function CustomerAppointments() {
     [appointments],
   )
 
-  async function cancelAppointment() {
+  const cancelAppointment = useCallback(async () => {
     if (!selectedAppointment || isCancelling) return
 
     setIsCancelling(true)
@@ -66,13 +56,7 @@ function CustomerAppointments() {
         `/api/customer/appointments/${selectedAppointment.id}/cancel`,
         { method: 'PATCH' },
       )
-      setAppointments((currentAppointments) =>
-        currentAppointments.map((appointment) =>
-          appointment.id === selectedAppointment.id
-            ? { ...appointment, status: 'Cancelled' }
-            : appointment,
-        ),
-      )
+      await refetchAppointments()
       setSelectedAppointment(null)
       setError('')
     } catch (requestError) {
@@ -80,7 +64,7 @@ function CustomerAppointments() {
     } finally {
       setIsCancelling(false)
     }
-  }
+  }, [selectedAppointment, isCancelling, refetchAppointments])
 
   const openReschedule = useCallback(() => {
     if (!selectedAppointment) return
@@ -107,19 +91,13 @@ function CustomerAppointments() {
           body: JSON.stringify({ date: rescheduleDate, time: rescheduleTime }),
         },
       )
-      setAppointments((currentAppointments) =>
-        currentAppointments.map((appointment) =>
-          appointment.id === rescheduling
-            ? { ...appointment, date: rescheduleDate, time: rescheduleTime }
-            : appointment,
-        ),
-      )
+      await refetchAppointments()
       closeReschedule()
       setError('')
     } catch (requestError) {
       setError(requestError.message)
     }
-  }, [rescheduling, rescheduleDate, rescheduleTime, closeReschedule])
+  }, [rescheduling, rescheduleDate, rescheduleTime, closeReschedule, refetchAppointments])
 
   return (
     <div className="appointments-page">

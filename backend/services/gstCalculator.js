@@ -1,5 +1,3 @@
-import mongoose from 'mongoose'
-
 /**
  * GST Calculation Engine for SalonSync
  *

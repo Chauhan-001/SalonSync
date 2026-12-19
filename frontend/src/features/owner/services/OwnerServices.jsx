@@ -1,48 +1,38 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import './OwnerServices.css'
 import OwnerPageHeading from '../components/OwnerPageHeading.jsx'
 import OwnerModal from '../components/OwnerModal.jsx'
 import { apiRequest } from '../../../services/api.js'
+import { useApi } from '../../../hooks/useApi.js'
 import { useOwnerNotifications } from '../ownerNotificationContext.js'
 
 function OwnerServices() {
   const { refreshNotifications } = useOwnerNotifications()
-  const [services, setServices] = useState([])
+  const { data: servicesData, refetch: refetchServices } = useApi(
+    async () => {
+      const result = await apiRequest('/api/owner/services')
+      return result.services || []
+    },
+    []
+  )
+  const services = useMemo(() => servicesData || [], [servicesData])
   const [editingService, setEditingService] = useState(null)
   const [showServiceForm, setShowServiceForm] = useState(false)
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    let active = true
-    apiRequest('/api/owner/services')
-      .then((result) => {
-        if (active) setServices(result.services)
-      })
-      .catch((requestError) => {
-        if (active) setError(requestError.message)
-      })
-    return () => {
-      active = false
-    }
-  }, [])
-
   const toggleService = useCallback(async (serviceId) => {
     const service = services.find((item) => item.id === serviceId)
     try {
-      const result = await apiRequest(`/api/owner/services/${serviceId}`, {
+      await apiRequest(`/api/owner/services/${serviceId}`, {
         method: 'PATCH',
         body: JSON.stringify({ active: !service.active }),
       })
-      setServices((currentServices) =>
-        currentServices.map((item) =>
-          item.id === serviceId ? result.service : item,
-        ),
-      )
+      await refetchServices()
       refreshNotifications()
     } catch (requestError) {
       setError(requestError.message)
     }
-  }, [services, refreshNotifications])
+  }, [services, refreshNotifications, refetchServices])
 
   const openAddService = useCallback(() => {
     setEditingService(null)
@@ -63,41 +53,33 @@ function OwnerServices() {
       duration: form.get('duration'),
       price: Number(form.get('price')),
       description: form.get('description'),
+      imageUrl: form.get('imageUrl') || '',
+      videoUrl: form.get('videoUrl') || '',
       sacCode: form.get('sacCode') || '',
       gstRate: Number(form.get('gstRate')) || 0,
       pricingMode: form.get('pricingMode') || 'inclusive',
-      imageUrl: form.get('imageUrl') || '',
-      videoUrl: form.get('videoUrl') || '',
     }
 
     try {
       if (editingService) {
-        const result = await apiRequest(
-          `/api/owner/services/${editingService.id}`,
-          {
-            method: 'PATCH',
-            body: JSON.stringify(values),
-          },
-        )
-        setServices((currentServices) =>
-          currentServices.map((service) =>
-            service.id === editingService.id ? result.service : service,
-          ),
-        )
+        await apiRequest(`/api/owner/services/${editingService.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify(values),
+        })
       } else {
-        const result = await apiRequest('/api/owner/services', {
+        await apiRequest('/api/owner/services', {
           method: 'POST',
           body: JSON.stringify({ ...values, active: true }),
         })
-        setServices((currentServices) => [result.service, ...currentServices])
       }
+      await refetchServices()
       refreshNotifications()
       setError('')
       setShowServiceForm(false)
     } catch (requestError) {
       setError(requestError.message)
     }
-  }, [editingService, refreshNotifications])
+  }, [editingService, refreshNotifications, refetchServices])
 
   return (
     <div className="owner-services-page">
@@ -129,7 +111,9 @@ function OwnerServices() {
               <span>{service.duration}</span>
               <strong>₹{service.price.toLocaleString('en-IN')}</strong>
               {service.gstRate > 0 && (
-                <span className="owner-service-card__gst">GST {service.gstRate}%</span>
+                <span className="owner-service-card__gst">
+                  GST {service.gstRate}%
+                </span>
               )}
             </div>
             <div className="owner-service-card__actions">
@@ -194,9 +178,7 @@ function OwnerServices() {
                 name="price"
                 type="number"
                 min="0"
-                defaultValue={
-                  editingService?.price || ''
-                }
+                defaultValue={editingService?.price || ''}
                 required
               />
             </div>
@@ -248,6 +230,7 @@ function OwnerServices() {
               </small>
             </div>
             <div className="owner-modal__field">
+              <label htmlFor="service-image">Photo URL</label>
               <input
                 id="service-image"
                 name="imageUrl"

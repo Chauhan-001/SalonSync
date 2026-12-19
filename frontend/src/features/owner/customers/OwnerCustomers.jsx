@@ -1,18 +1,26 @@
-import { useCallback, useDeferredValue, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Search, Circle } from 'lucide-react'
 import './OwnerCustomers.css'
 import OwnerPageHeading from '../components/OwnerPageHeading.jsx'
 import OwnerModal from '../components/OwnerModal.jsx'
 import { apiRequest } from '../../../services/api.js'
+import { useApi } from '../../../hooks/useApi.js'
 
 function OwnerCustomers() {
+  const { data: customersData, refetch: refetchCustomers } = useApi(
+    async () => {
+      const result = await apiRequest('/api/owner/customers')
+      return result.customers || []
+    },
+    []
+  )
+
+  const customers = customersData || []
   const [query, setQuery] = useState('')
-  const deferredQuery = useDeferredValue(query)
-  const [customers, setCustomers] = useState([])
   const [showAddCustomer, setShowAddCustomer] = useState(false)
   const [selectedCustomer, setSelectedCustomer] = useState(null)
   const [error, setError] = useState('')
-  const normalizedQuery = deferredQuery.trim().toLowerCase()
+  const normalizedQuery = query.trim().toLowerCase()
   const filteredCustomers = customers.filter(
     (customer) =>
       !normalizedQuery ||
@@ -20,26 +28,12 @@ function OwnerCustomers() {
       customer.email.toLowerCase().includes(normalizedQuery),
   )
 
-  useEffect(() => {
-    let active = true
-    apiRequest('/api/owner/customers')
-      .then((result) => {
-        if (active) setCustomers(result.customers)
-      })
-      .catch((requestError) => {
-        if (active) setError(requestError.message)
-      })
-    return () => {
-      active = false
-    }
-  }, [])
-
   const addCustomer = useCallback(async (event) => {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
 
     try {
-      const result = await apiRequest('/api/owner/customers', {
+      await apiRequest('/api/owner/customers', {
         method: 'POST',
         body: JSON.stringify({
           name: form.get('name'),
@@ -47,13 +41,13 @@ function OwnerCustomers() {
           phone: form.get('phone'),
         }),
       })
-      setCustomers((currentCustomers) => [result.customer, ...currentCustomers])
+      await refetchCustomers()
       setShowAddCustomer(false)
       setError('')
     } catch (requestError) {
       setError(requestError.message)
     }
-  }, [])
+  }, [refetchCustomers, setShowAddCustomer])
 
   return (
     <div className="owner-customers-page">
@@ -100,15 +94,11 @@ function OwnerCustomers() {
             <strong>{customer.visits}</strong>
             <strong>₹{customer.spent.toLocaleString('en-IN')}</strong>
             <span>{customer.lastVisit}</span>
-            <button
-              type="button"
-              onClick={() => setSelectedCustomer(customer)}
-            >
+            <button type="button" onClick={() => setSelectedCustomer(customer)}>
               View profile
             </button>
           </article>
         ))}
-
         {filteredCustomers.length === 0 && (
           <div className="owner-customer-empty">
             <span aria-hidden="true"><Circle size={24} /></span>

@@ -14,7 +14,7 @@ function CustomerDashboard({ user }) {
   const firstName = user?.name?.split(' ')[0] || 'Asha'
   const [selectedAppointment, setSelectedAppointment] = useState(null)
 
-  const { data: dashboardData } = useApi(
+  const { data: dashboardData, error: apiError } = useApi(
     async () => {
       const [appointmentResult, salonResult] = await Promise.all([
         apiRequest('/api/customer/appointments'),
@@ -31,14 +31,17 @@ function CustomerDashboard({ user }) {
     []
   )
 
+  const appointments = useMemo(() => dashboardData?.appointments || [], [
+    dashboardData,
+  ])
   const salons = dashboardData?.salons || []
 
   const upcomingAppointments = useMemo(
     () =>
-      (dashboardData?.appointments || [])
+      appointments
         .filter((appointment) => appointment.type === 'upcoming')
         .slice(0, 1),
-    [dashboardData],
+    [appointments],
   )
 
   const openBooking = useCallback((salon) => {
@@ -81,6 +84,7 @@ function CustomerDashboard({ user }) {
           />
         ))}
       </section>
+      {apiError && <p className="customer-dashboard-error">{apiError}</p>}
 
       <section className="customer-section">
         <div className="customer-section__heading">

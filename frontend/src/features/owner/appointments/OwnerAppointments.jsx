@@ -1,13 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import './OwnerAppointments.css'
 import OwnerPageHeading from '../components/OwnerPageHeading.jsx'
 import OwnerModal from '../components/OwnerModal.jsx'
 import { apiRequest } from '../../../services/api.js'
+import { useApi } from '../../../hooks/useApi.js'
 
 function OwnerAppointments() {
   const [activeTab, setActiveTab] = useState('upcoming')
-  const [appointments, setAppointments] = useState([])
-  const [services, setServices] = useState([])
   const [showAddAppointment, setShowAddAppointment] = useState(false)
   const [selectedAppointment, setSelectedAppointment] = useState(null)
   const [error, setError] = useState('')
@@ -16,28 +15,24 @@ function OwnerAppointments() {
   const [rescheduleDate, setRescheduleDate] = useState('')
   const [rescheduleTime, setRescheduleTime] = useState('')
 
-  useEffect(() => {
-    let active = true
+  const { data: dashboardData, refetch: refetchAppointments } = useApi(
+    async () => {
+      const [appointmentResult, serviceResult] = await Promise.all([
+        apiRequest('/api/owner/appointments'),
+        apiRequest('/api/owner/services'),
+      ])
+      return {
+        appointments: appointmentResult.appointments,
+        services: serviceResult.services,
+      }
+    },
+    []
+  )
 
-    Promise.all([
-      apiRequest('/api/owner/appointments'),
-      apiRequest('/api/owner/services'),
-    ])
-      .then(([appointmentResult, serviceResult]) => {
-        if (!active) return
-        setAppointments(appointmentResult.appointments)
-        setServices(serviceResult.services)
-      })
-      .catch((requestError) => {
-        if (!active) return
-        setError(requestError.message)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [])
-
+  const appointments = useMemo(() => dashboardData?.appointments || [], [
+    dashboardData,
+  ])
+  const services = useMemo(() => dashboardData?.services || [], [dashboardData])
   const filteredAppointments = useMemo(
     () =>
       appointments.filter(
@@ -62,7 +57,7 @@ function OwnerAppointments() {
     const serviceId = form.get('service')
 
     try {
-      const result = await apiRequest('/api/owner/appointments', {
+      await apiRequest('/api/owner/appointments', {
         method: 'POST',
         body: JSON.stringify({
           customerName: form.get('customer'),
@@ -71,25 +66,13 @@ function OwnerAppointments() {
           time: form.get('time'),
         }),
       })
-      setAppointments((currentAppointments) => [
-        ...currentAppointments,
-        {
-          id: result.appointment.id,
-          type: 'upcoming',
-          time: result.appointment.time,
-          date: result.appointment.date,
-          customer: result.appointment.customerName,
-          service: result.appointment.serviceNames.join(', '),
-          status: result.appointment.status,
-          amount: `₹${result.appointment.amount}`,
-        },
-      ])
+      await refetchAppointments()
       setShowAddAppointment(false)
       setError('')
     } catch (requestError) {
       setError(requestError.message)
     }
-  }, [])
+  }, [refetchAppointments])
 
   const cancelAppointment = useCallback(async () => {
     if (!selectedAppointment || isCancelling) return
@@ -100,13 +83,7 @@ function OwnerAppointments() {
         `/api/owner/appointments/${selectedAppointment.id}/cancel`,
         { method: 'PATCH' },
       )
-      setAppointments((currentAppointments) =>
-        currentAppointments.map((appointment) =>
-          appointment.id === selectedAppointment.id
-            ? { ...appointment, status: 'Cancelled' }
-            : appointment,
-        ),
-      )
+      await refetchAppointments()
       setSelectedAppointment(null)
       setError('')
     } catch (requestError) {
@@ -114,7 +91,7 @@ function OwnerAppointments() {
     } finally {
       setIsCancelling(false)
     }
-  }, [selectedAppointment, isCancelling])
+  }, [selectedAppointment, isCancelling, refetchAppointments])
 
   const updateStatus = useCallback(async (status) => {
     if (!selectedAppointment) return
@@ -127,19 +104,13 @@ function OwnerAppointments() {
           body: JSON.stringify({ status }),
         },
       )
-      setAppointments((currentAppointments) =>
-        currentAppointments.map((appointment) =>
-          appointment.id === selectedAppointment.id
-            ? { ...appointment, status }
-            : appointment,
-        ),
-      )
+      await refetchAppointments()
       setSelectedAppointment(null)
       setError('')
     } catch (requestError) {
       setError(requestError.message)
     }
-  }, [selectedAppointment])
+  }, [selectedAppointment, refetchAppointments])
 
   const openReschedule = useCallback(() => {
     if (!selectedAppointment) return
@@ -166,19 +137,13 @@ function OwnerAppointments() {
           body: JSON.stringify({ date: rescheduleDate, time: rescheduleTime }),
         },
       )
-      setAppointments((currentAppointments) =>
-        currentAppointments.map((appointment) =>
-          appointment.id === rescheduling
-            ? { ...appointment, date: rescheduleDate, time: rescheduleTime }
-            : appointment,
-        ),
-      )
+      await refetchAppointments()
       closeReschedule()
       setError('')
     } catch (requestError) {
       setError(requestError.message)
     }
-  }, [rescheduling, rescheduleDate, rescheduleTime, closeReschedule])
+  }, [rescheduling, rescheduleDate, rescheduleTime, closeReschedule, refetchAppointments])
 
   return (
     <div className="owner-appointments-page">

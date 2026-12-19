@@ -1,50 +1,49 @@
 import './OwnerDashboard.css'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Plus, Calendar, Package, UserPlus, Settings } from 'lucide-react'
 import StatCard from '../components/StatCard.jsx'
 import OwnerAppointmentRow from '../components/OwnerAppointmentRow.jsx'
 import OwnerModal from '../components/OwnerModal.jsx'
 import { apiRequest } from '../../../services/api.js'
+import { useApi } from '../../../hooks/useApi.js'
 import { getGreeting } from '../../availabilityData.js'
 
 function OwnerDashboard({ user }) {
   const navigate = useNavigate()
   const firstName = user?.name?.split(' ')[0] || 'Salon Owner'
-  const [appointments, setAppointments] = useState([])
-  const [services, setServices] = useState([])
-  const [dashboardStats, setDashboardStats] = useState({
+
+  const {
+    data: dashboardData,
+    error: apiError,
+    refetch: refetchDashboard,
+  } = useApi(
+    async () => {
+      const [dashboardResult, serviceResult] = await Promise.all([
+        apiRequest('/api/owner/dashboard'),
+        apiRequest('/api/owner/services'),
+      ])
+      return {
+        stats: dashboardResult.stats,
+        appointments: dashboardResult.appointments,
+        services: serviceResult.services,
+      }
+    },
+    []
+  )
+
+  const dashboardStats = dashboardData?.stats || {
     todayBookings: 0,
     monthlyRevenue: 0,
     activeServices: 0,
     newCustomers: 0,
-  })
-  const [error, setError] = useState('')
+  }
+  const appointments = dashboardData?.appointments || []
+  const services = dashboardData?.services || []
+
   const [showAddAppointment, setShowAddAppointment] = useState(false)
   const [selectedAppointment, setSelectedAppointment] = useState(null)
-
-  useEffect(() => {
-    let active = true
-
-    Promise.all([
-      apiRequest('/api/owner/dashboard'),
-      apiRequest('/api/owner/services'),
-    ])
-      .then(([dashboardResult, serviceResult]) => {
-        if (!active) return
-        setDashboardStats(dashboardResult.stats)
-        setAppointments(dashboardResult.appointments)
-        setServices(serviceResult.services)
-      })
-      .catch((requestError) => {
-        if (!active) return
-        setError(requestError.message)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [])
+  const [error, setError] = useState('')
 
   const addAppointment = useCallback(async (event) => {
     event.preventDefault()
@@ -54,7 +53,7 @@ function OwnerDashboard({ user }) {
     const time = form.get('time')
 
     try {
-      const result = await apiRequest('/api/owner/appointments', {
+      await apiRequest('/api/owner/appointments', {
         method: 'POST',
         body: JSON.stringify({
           customerName: customer,
@@ -63,23 +62,13 @@ function OwnerDashboard({ user }) {
           time,
         }),
       })
-      setAppointments((currentAppointments) => [
-        ...currentAppointments,
-        {
-          id: result.appointment.id,
-          time: result.appointment.time,
-          customer: result.appointment.customerName,
-          service: result.appointment.serviceNames.join(', '),
-          status: result.appointment.status,
-          amount: `₹${result.appointment.amount}`,
-        },
-      ])
+      await refetchDashboard()
       setShowAddAppointment(false)
       setError('')
     } catch (requestError) {
       setError(requestError.message)
     }
-  }, [])
+  }, [refetchDashboard])
 
   return (
     <div className="owner-dashboard">
@@ -121,6 +110,7 @@ function OwnerDashboard({ user }) {
         />
       </section>
       {error && <p className="owner-dashboard-error">{error}</p>}
+      {apiError && <p className="owner-dashboard-error">{apiError}</p>}
 
       <section className="owner-appointments">
         <div className="owner-section-heading">

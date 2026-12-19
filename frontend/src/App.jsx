@@ -28,11 +28,13 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
+        
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+
         <Route element={<AppLayout />}>
           <Route path="/customer" element={<CustomerPage />} />
           <Route path="/customer/explore" element={<CustomerExplorePage />} />
@@ -41,7 +43,9 @@ function App() {
           <Route path="/customer/book/:salonId" element={<CustomerBookingPage />} />
           <Route path="/customer/salons/:salonId/reviews" element={<CustomerReviewsPage />} />
         </Route>
+
         <Route path="/customer/profile" element={<ProfilePage role="customer" />} />
+
         <Route element={<OwnerLayout />}>
           <Route path="/owner" element={<OwnerPage />} />
           <Route path="/owner/appointments" element={<OwnerAppointmentsPage />} />
@@ -55,6 +59,7 @@ function App() {
           <Route path="/owner/billing/history" element={<BillHistoryPage />} />
           <Route path="/owner/billing/:billId/invoice" element={<InvoiceViewPage />} />
         </Route>
+
         <Route path="/owner/profile" element={<ProfilePage role="owner" />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
