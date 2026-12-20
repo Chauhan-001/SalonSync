@@ -121,7 +121,7 @@ export async function loginUser(req, res, next) {
     res.cookie('salonsync_token', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
       maxAge: sessionDurationMs,
       path: '/api',
     })
@@ -154,7 +154,7 @@ export async function getCurrentUser(req, res) {
 export function logoutUser(req, res) {
   res.clearCookie('salonsync_token', {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
     secure: process.env.NODE_ENV === 'production',
     path: '/api',
   })
@@ -236,7 +236,7 @@ export async function deleteAccount(req, res, next) {
 
     res.clearCookie('salonsync_token', {
       httpOnly: true,
-      sameSite: 'lax',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
       secure: process.env.NODE_ENV === 'production',
       path: '/api',
     })
