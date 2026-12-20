@@ -6,9 +6,7 @@ function AuthLayout({ children }) {
     <main className="auth-page">
       <aside className="auth-brand" aria-label="About SalonSync">
         <Link className="auth-brand__logo" to="/login" aria-label="SalonSync home">
-          <span className="auth-brand__mark" aria-hidden="true">
-            S
-          </span>
+          <img className="auth-brand__mark-img" src="/favicon.png" alt="SalonSync logo" />
           SalonSync
         </Link>
 

@@ -56,6 +56,27 @@ function OwnerAppointments() {
     const form = new FormData(event.currentTarget)
     const serviceId = form.get('service')
 
+    // Client-side validation
+    const customer = form.get('customer')
+    const date = form.get('date')
+    const time = form.get('time')
+    if (!customer || !customer.trim()) {
+      setError('Customer name is required.')
+      return
+    }
+    if (!serviceId) {
+      setError('Please select a service.')
+      return
+    }
+    if (!date) {
+      setError('Please select a date.')
+      return
+    }
+    if (!time) {
+      setError('Please select a time.')
+      return
+    }
+
     try {
       await apiRequest('/api/owner/appointments', {
         method: 'POST',
@@ -214,9 +235,13 @@ function OwnerAppointments() {
           onClose={() => setShowAddAppointment(false)}
         >
           <form className="owner-modal__form" onSubmit={addAppointment}>
+            {error && <p className="owner-modal__error">{error}</p>}
             <div className="owner-modal__field">
               <label htmlFor="appointment-customer">Customer name</label>
               <input id="appointment-customer" name="customer" required />
+              {error && error.startsWith('Customer name') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__field">
               <label htmlFor="appointment-service">Service</label>
@@ -228,14 +253,23 @@ function OwnerAppointments() {
                   </option>
                 ))}
               </select>
+              {error && error.startsWith('Please select a service') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__field">
               <label htmlFor="appointment-date">Date</label>
               <input id="appointment-date" name="date" type="date" required />
+              {error && error.startsWith('Please select a date') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__field">
               <label htmlFor="appointment-time">Time</label>
               <input id="appointment-time" name="time" type="time" required />
+              {error && error.startsWith('Please select a time') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__actions">
               <button type="button" onClick={() => setShowAddAppointment(false)}>

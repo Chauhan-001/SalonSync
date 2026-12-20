@@ -10,6 +10,12 @@
   margin-bottom: 16px;
 }
 
+.owner-modal__field-error {
+  color: #a83243;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
 .owner-products-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));

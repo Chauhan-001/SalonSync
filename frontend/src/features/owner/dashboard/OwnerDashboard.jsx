@@ -52,6 +52,20 @@ function OwnerDashboard({ user }) {
     const serviceId = form.get('service')
     const time = form.get('time')
 
+    // Client-side validation
+    if (!customer || !customer.trim()) {
+      setError('Customer name is required.')
+      return
+    }
+    if (!serviceId) {
+      setError('Please select a service.')
+      return
+    }
+    if (!time) {
+      setError('Please select a time.')
+      return
+    }
+
     try {
       await apiRequest('/api/owner/appointments', {
         method: 'POST',
@@ -168,9 +182,13 @@ function OwnerDashboard({ user }) {
           onClose={() => setShowAddAppointment(false)}
         >
           <form className="owner-modal__form" onSubmit={addAppointment}>
+            {error && <p className="owner-modal__error">{error}</p>}
             <div className="owner-modal__field">
               <label htmlFor="dashboard-customer">Customer name</label>
               <input id="dashboard-customer" name="customer" required />
+              {error && error.startsWith('Customer name') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__field">
               <label htmlFor="dashboard-service">Service</label>
@@ -182,10 +200,16 @@ function OwnerDashboard({ user }) {
                   </option>
                 ))}
               </select>
+              {error && error.startsWith('Please select a service') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__field">
               <label htmlFor="dashboard-time">Time</label>
               <input id="dashboard-time" name="time" type="time" required />
+              {error && error.startsWith('Please select a time') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__actions">
               <button type="button" onClick={() => setShowAddAppointment(false)}>

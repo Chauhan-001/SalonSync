@@ -55,10 +55,10 @@ function Header({ user }) {
 
   return (
     <header className="app-header">
-      <Link className="app-header__brand" to="/customer" aria-label="SalonSync home">
-        <span className="app-header__mark" aria-hidden="true">S</span>
-        <span>SalonSync</span>
-      </Link>
+        <Link className="app-header__brand" to="/customer" aria-label="SalonSync home">
+          <img className="app-header__mark-img" src="/favicon.png" alt="SalonSync logo" />
+          <span>SalonSync</span>
+        </Link>
 
       <form
         className="app-header__search"

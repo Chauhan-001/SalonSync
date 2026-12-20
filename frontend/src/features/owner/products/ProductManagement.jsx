@@ -50,6 +50,16 @@ function ProductManagement() {
       pricingMode: form.get('pricingMode') || 'inclusive',
     }
 
+    // Client-side validation
+    const nextErrors = {}
+    if (!values.name || !values.name.trim()) nextErrors.name = 'Product name is required.'
+    if (!values.category) nextErrors.category = 'Please select a category.'
+    if (!values.price || isNaN(values.price) || values.price <= 0) nextErrors.price = 'Enter a valid price.'
+    if (Object.keys(nextErrors).length > 0) {
+      setError(Object.values(nextErrors)[0])
+      return
+    }
+
     setIsSaving(true)
     setError('')
 
@@ -161,6 +171,7 @@ function ProductManagement() {
           onClose={() => setShowForm(false)}
         >
           <form className="owner-modal__form" onSubmit={saveProduct}>
+            {error && <p className="owner-modal__error">{error}</p>}
             <div className="owner-modal__field">
               <label htmlFor="product-name">Product name</label>
               <input
@@ -169,6 +180,9 @@ function ProductManagement() {
                 defaultValue={editingProduct?.name || ''}
                 required
               />
+              {error && error.startsWith('Product name') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__field">
               <label htmlFor="product-category">Category</label>
@@ -179,6 +193,9 @@ function ProductManagement() {
                 placeholder="e.g., Hair Care, Skin Care"
                 required
               />
+              {error && error.startsWith('Please select a category') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__field">
               <label htmlFor="product-sku">SKU (optional)</label>
@@ -200,6 +217,9 @@ function ProductManagement() {
                 defaultValue={editingProduct?.price || ''}
                 required
               />
+              {error && error.startsWith('Enter a valid price') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__field">
               <label htmlFor="product-hsn-code">HSN Code</label>

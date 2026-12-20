@@ -11,6 +11,12 @@
   font-size: 12px;
 }
 
+.owner-modal__field-error {
+  color: #a83243;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
 .owner-welcome {
   display: flex;
   align-items: flex-end;

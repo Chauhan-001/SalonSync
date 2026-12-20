@@ -8,6 +8,18 @@
   gap: 16px;
 }
 
+.owner-settings__error {
+  color: #a83243;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.owner-modal__field-error {
+  color: #a83243;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
 .owner-settings-card {
   padding: 22px;
   border: 1px solid #e8e3e5;

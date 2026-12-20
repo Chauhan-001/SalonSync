@@ -60,6 +60,20 @@ function OwnerServices() {
       pricingMode: form.get('pricingMode') || 'inclusive',
     }
 
+    // Client-side validation
+    const nextErrors = {}
+    if (!values.name || !values.name.trim()) nextErrors.name = 'Service name is required.'
+    if (!values.category) nextErrors.category = 'Please select a category.'
+    if (!values.duration || !values.duration.trim()) nextErrors.duration = 'Duration is required.'
+    if (!values.price || isNaN(values.price) || values.price <= 0) nextErrors.price = 'Enter a valid price.'
+    if (!values.description || !values.description.trim()) nextErrors.description = 'Description is required.'
+    if (Object.keys(nextErrors).length > 0) {
+      setError(Object.values(nextErrors)[0])
+      return
+    }
+
+    setError('')
+
     try {
       if (editingService) {
         await apiRequest(`/api/owner/services/${editingService.id}`, {
@@ -138,6 +152,7 @@ function OwnerServices() {
           onClose={() => setShowServiceForm(false)}
         >
           <form className="owner-modal__form" onSubmit={saveService}>
+            {error && <p className="owner-modal__error">{error}</p>}
             <div className="owner-modal__field">
               <label htmlFor="service-name">Service name</label>
               <input
@@ -146,6 +161,9 @@ function OwnerServices() {
                 defaultValue={editingService?.name || ''}
                 required
               />
+              {error && error.startsWith('Service name') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__field">
               <label htmlFor="service-category">Category</label>
@@ -160,6 +178,9 @@ function OwnerServices() {
                 <option>Makeup</option>
                 <option>Spa</option>
               </select>
+              {error && error.startsWith('Please select a category') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__field">
               <label htmlFor="service-duration">Duration</label>
@@ -170,6 +191,9 @@ function OwnerServices() {
                 placeholder="45 min"
                 required
               />
+              {error && error.startsWith('Duration') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__field">
               <label htmlFor="service-price">Price</label>
@@ -181,6 +205,9 @@ function OwnerServices() {
                 defaultValue={editingService?.price || ''}
                 required
               />
+              {error && error.startsWith('Enter a valid price') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__field">
               <label htmlFor="service-description">Description</label>
@@ -190,6 +217,9 @@ function OwnerServices() {
                 defaultValue={editingService?.description || ''}
                 required
               />
+              {error && error.startsWith('Description') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__field">
               <label htmlFor="service-sac-code">SAC Code</label>

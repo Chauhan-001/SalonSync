@@ -3,6 +3,12 @@
   margin: 0 auto;
 }
 
+.owner-modal__field-error {
+  color: #a83243;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
 .owner-appointments-tabs {
   display: inline-flex;
   gap: 5px;

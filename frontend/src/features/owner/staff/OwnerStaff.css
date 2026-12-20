@@ -132,6 +132,12 @@
   font-size: 13px;
 }
 
+.owner-modal__field-error {
+  color: #a83243;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
 .owner-staff-section {
   margin-bottom: 32px;
 }

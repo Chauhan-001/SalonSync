@@ -58,6 +58,24 @@ function OwnerSettings() {
   async function saveSettings(event) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
+
+    // Client-side validation
+    const salonName = form.get('salonName')
+    const openingTime = form.get('openingTime')
+    const closingTime = form.get('closingTime')
+    if (!salonName || !salonName.trim()) {
+      setError('Salon name is required.')
+      return
+    }
+    if (!openingTime) {
+      setError('Opening time is required.')
+      return
+    }
+    if (!closingTime) {
+      setError('Closing time is required.')
+      return
+    }
+
     const nextSettings = {
       openingTime: form.get('openingTime'),
       closingTime: form.get('closingTime'),
@@ -159,6 +177,7 @@ function OwnerSettings() {
       />
 
       <form className="owner-settings-form" onSubmit={saveSettings}>
+        {error && <p className="owner-settings__error">{error}</p>}
         <section className="owner-settings-card">
           <h2>Salon profile</h2>
           <div className="owner-settings-card__grid">
@@ -170,6 +189,9 @@ function OwnerSettings() {
                 defaultValue={settings.salonName}
                 required
               />
+              {error && error.startsWith('Salon name') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__field">
               <label htmlFor="settings-phone">Phone number</label>

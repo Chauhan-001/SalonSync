@@ -51,6 +51,17 @@ function OwnerStaff() {
       role: form.get('role'),
     }
 
+    // Client-side validation
+    const nextErrors = {}
+    if (!values.name || !values.name.trim()) nextErrors.name = 'Staff name is required.'
+    if (!values.email || !values.email.trim()) nextErrors.email = 'Email address is required.'
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) nextErrors.email = 'Enter a valid email address.'
+    if (!values.role) nextErrors.role = 'Please select a role.'
+    if (Object.keys(nextErrors).length > 0) {
+      setError(Object.values(nextErrors)[0])
+      return
+    }
+
     setIsSaving(true)
     setError('')
 
@@ -281,6 +292,7 @@ function OwnerStaff() {
           onClose={() => setShowForm(false)}
         >
           <form className="owner-modal__form" onSubmit={saveStaff}>
+            {error && <p className="owner-modal__error">{error}</p>}
             <div className="owner-modal__field">
               <label htmlFor="staff-name">Staff name</label>
               <input
@@ -289,6 +301,9 @@ function OwnerStaff() {
                 defaultValue={editingStaff?.name || ''}
                 required
               />
+              {error && error.startsWith('Staff name') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__field">
               <label htmlFor="staff-email">Email address</label>
@@ -298,6 +313,9 @@ function OwnerStaff() {
                 type="email"
                 defaultValue={editingStaff?.email || ''}
               />
+              {error && error.startsWith('Email') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__field">
               <label htmlFor="staff-phone">Phone number</label>
@@ -317,6 +335,9 @@ function OwnerStaff() {
                   </option>
                 ))}
               </select>
+              {error && error.startsWith('Please select') && (
+                <p className="owner-modal__field-error">{error}</p>
+              )}
             </div>
             <div className="owner-modal__actions">
               <button type="button" onClick={() => setShowForm(false)}>

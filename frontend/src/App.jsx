@@ -9,6 +9,7 @@ import CustomerAppointmentsPage from './features/customer/appointments/CustomerA
 import CustomerFavoritesPage from './features/customer/favorites/CustomerFavoritesPage.jsx'
 import CustomerBookingPage from './features/customer/booking/CustomerBookingPage.jsx'
 import CustomerReviewsPage from './features/customer/reviews/CustomerReviewsPage.jsx'
+import LandingPage from './features/landing/LandingPage.jsx'
 import OwnerPage from './features/owner/dashboard/OwnerPage.jsx'
 import OwnerAppointmentsPage from './features/owner/appointments/OwnerAppointmentsPage.jsx'
 import OwnerServicesPage from './features/owner/services/OwnerServicesPage.jsx'
@@ -29,7 +30,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         
-        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
