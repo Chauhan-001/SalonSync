@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { useApi } from '../../../hooks/useApi.js'
+import { useCachedApi } from '../../../hooks/useApi.js'
 import { apiRequest } from '../../../services/api.js'
 import { formatTime } from '../../availabilityData.js'
 import './Appointments.css'
@@ -7,6 +7,7 @@ import AppointmentTabs from './components/AppointmentTabs.jsx'
 import AppointmentList from './components/AppointmentList.jsx'
 import AppointmentDetailModal from './components/AppointmentDetailModal.jsx'
 import RescheduleModal from './components/RescheduleModal.jsx'
+import { SkeletonCard } from '../../../components/ui/Skeleton.jsx'
 
 export default function CustomerAppointments() {
   const [activeTab, setActiveTab] = useState('upcoming')
@@ -17,7 +18,7 @@ export default function CustomerAppointments() {
   const [rescheduleDate, setRescheduleDate] = useState('')
   const [rescheduleTime, setRescheduleTime] = useState('')
 
-  const { data: appointmentsData, refetch: refetchAppointments } = useApi(
+  const { data: appointmentsData, refetch: refetchAppointments, isLoading } = useCachedApi(
     async () => {
       const result = await apiRequest('/api/customer/appointments')
       return result.appointments.map((appointment) => ({
@@ -25,7 +26,7 @@ export default function CustomerAppointments() {
         time: formatTime(appointment.time),
       }))
     },
-    []
+    'customer-appointments'
   )
 
   const appointments = appointmentsData || []
@@ -49,9 +50,11 @@ export default function CustomerAppointments() {
         `/api/customer/appointments/${selectedAppointment.id}/cancel`,
         { method: 'PATCH' },
       )
-      await refetchAppointments()
+      // Close modal immediately after cancel request succeeds
       setSelectedAppointment(null)
       setError('')
+      // Refetch in background
+      await refetchAppointments()
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -94,42 +97,51 @@ export default function CustomerAppointments() {
 
   return (
     <div className="appointments-page">
-      <section className="appointments-heading">
-        <p className="customer-eyebrow">YOUR SCHEDULE</p>
-        <h1>Appointments</h1>
-        <p>Keep track of your upcoming visits and past experiences.</p>
-      </section>
-      {error && <p className="appointments-error">{error}</p>}
+      {isLoading && (
+        <div className="appointments-loading">
+          <SkeletonCard />
+        </div>
+      )}
+      {!isLoading && (
+        <>
+          <section className="appointments-heading">
+            <p className="customer-eyebrow">YOUR SCHEDULE</p>
+            <h1>Appointments</h1>
+            <p>Keep track of your upcoming visits and past experiences.</p>
+          </section>
+          {error && <p className="appointments-error">{error}</p>}
 
-      <AppointmentTabs
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        upcomingCount={upcomingCount}
-        pastCount={pastCount}
-      />
+          <AppointmentTabs
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            upcomingCount={upcomingCount}
+            pastCount={pastCount}
+          />
 
-      <AppointmentList
-        filteredAppointments={filteredAppointments}
-        onView={setSelectedAppointment}
-      />
+          <AppointmentList
+            filteredAppointments={filteredAppointments}
+            onView={setSelectedAppointment}
+          />
 
-      <AppointmentDetailModal
-        selectedAppointment={selectedAppointment}
-        isCancelling={isCancelling}
-        onClose={() => setSelectedAppointment(null)}
-        onCancel={cancelAppointment}
-        onOpenReschedule={openReschedule}
-      />
+          <AppointmentDetailModal
+            selectedAppointment={selectedAppointment}
+            isCancelling={isCancelling}
+            onClose={() => setSelectedAppointment(null)}
+            onCancel={cancelAppointment}
+            onOpenReschedule={openReschedule}
+          />
 
-      <RescheduleModal
-        rescheduling={rescheduling}
-        rescheduleDate={rescheduleDate}
-        rescheduleTime={rescheduleTime}
-        onClose={closeReschedule}
-        onSubmit={submitReschedule}
-        onDateChange={setRescheduleDate}
-        onTimeChange={setRescheduleTime}
-      />
+          <RescheduleModal
+            rescheduling={rescheduling}
+            rescheduleDate={rescheduleDate}
+            rescheduleTime={rescheduleTime}
+            onClose={closeReschedule}
+            onSubmit={submitReschedule}
+            onDateChange={setRescheduleDate}
+            onTimeChange={setRescheduleTime}
+          />
+        </>
+      )}
     </div>
   )
 }

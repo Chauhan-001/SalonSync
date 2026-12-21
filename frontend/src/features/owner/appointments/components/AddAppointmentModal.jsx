@@ -1,11 +1,14 @@
 import OwnerModal from '../../components/OwnerModal.jsx'
 
 export default function AddAppointmentModal({
+  showAddAppointment,
   setShowAddAppointment,
   services,
   error,
   addAppointment,
 }) {
+  if (!showAddAppointment) return null
+
   return (
     <OwnerModal
       title="Create appointment"

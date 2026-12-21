@@ -27,6 +27,13 @@ export default function AppointmentDetailModal({
       {selectedAppointment.status !== 'Cancelled' && (
         <div className="owner-modal__actions">
           <button
+            type="button"
+            className="owner-modal__close"
+            onClick={onClose}
+          >
+            Close
+          </button>
+          <button
             className="owner-modal__cancel"
             type="button"
             disabled={isCancelling}

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { useApi } from '../../../hooks/useApi.js'
+import { useCachedApi } from '../../../hooks/useApi.js'
 import { apiRequest } from '../../../services/api.js'
 import './Booking.css'
 import {
@@ -17,6 +17,7 @@ import ServiceSelection from './components/ServiceSelection.jsx'
 import CalendarSection from './components/CalendarSection.jsx'
 import TimeSelection from './components/TimeSelection.jsx'
 import BookingSummary from './components/BookingSummary.jsx'
+import { SkeletonCard } from '../../../components/ui/Skeleton.jsx'
 
 const weekDayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const monthFormatter = new Intl.DateTimeFormat('en-US', {
@@ -37,7 +38,7 @@ export default function CustomerBooking() {
   const [detailService, setDetailService] = useState(null)
   const [monthOffset, setMonthOffset] = useState(0)
 
-  const { data: salonData } = useApi(
+  const { data: salonData, isLoading: salonLoading } = useCachedApi(
     async () => {
       const result = await apiRequest(`/api/customer/salons/${salonId}`)
       return {
@@ -46,7 +47,7 @@ export default function CustomerBooking() {
         color: 'linear-gradient(145deg, #d7bdc3, #8f6674)',
       }
     },
-    [salonId]
+    `salon-${salonId}`
   )
 
   const availability = loadAvailability()
@@ -148,52 +149,61 @@ export default function CustomerBooking() {
 
   return (
     <div className="booking-page">
-      <BookingHeader salonData={salonData} />
-      <div className="booking-layout">
-        <div className="booking-steps">
-          <ServiceSelection
-            services={services}
-            selectedServiceIds={selectedServiceIds}
-            toggleService={toggleService}
-            setDetailService={setDetailService}
-          />
-          <CalendarSection
-            currentMonth={currentMonth}
-            calendarDays={calendarDays}
-            selectedDate={selectedDate}
-            changeMonth={changeMonth}
-            selectDate={selectDate}
-            isDateAvailable={isDateAvailable}
-            monthFormatter={monthFormatter}
-          />
-          <TimeSelection
-            timeSlots={timeSlots}
-            selectedTime={selectedTime}
-            bookedTimes={bookedTimes}
-            onSelectTime={setSelectedTime}
-          />
+      {salonLoading && (
+        <div className="booking-loading">
+          <SkeletonCard />
         </div>
-        <BookingSummary
-          salonName={salonData.name}
-          selectedServices={selectedServices}
-          date={date}
-          dateFormatter={dateFormatter}
-          selectedTime={selectedTime}
-          formatTime={formatTime}
-          totalPrice={totalPrice}
-          totalGST={totalGST}
-          canConfirm={canConfirm}
-          onConfirm={confirmBooking}
-        />
-      </div>
-      {detailService && (
-        <ServiceDetailModal
-          key={detailService.id}
-          service={detailService}
-          isSelected={selectedServiceIds.includes(detailService.id)}
-          onClose={() => setDetailService(null)}
-          onChoose={() => chooseService(detailService.id)}
-        />
+      )}
+      {!salonLoading && (
+        <>
+          <BookingHeader salonData={salonData} />
+          <div className="booking-layout">
+            <div className="booking-steps">
+              <ServiceSelection
+                services={services}
+                selectedServiceIds={selectedServiceIds}
+                toggleService={toggleService}
+                setDetailService={setDetailService}
+              />
+              <CalendarSection
+                currentMonth={currentMonth}
+                calendarDays={calendarDays}
+                selectedDate={selectedDate}
+                changeMonth={changeMonth}
+                selectDate={selectDate}
+                isDateAvailable={isDateAvailable}
+                monthFormatter={monthFormatter}
+              />
+              <TimeSelection
+                timeSlots={timeSlots}
+                selectedTime={selectedTime}
+                bookedTimes={bookedTimes}
+                onSelectTime={setSelectedTime}
+              />
+            </div>
+            <BookingSummary
+              salonName={salonData.name}
+              selectedServices={selectedServices}
+              date={date}
+              dateFormatter={dateFormatter}
+              selectedTime={selectedTime}
+              formatTime={formatTime}
+              totalPrice={totalPrice}
+              totalGST={totalGST}
+              canConfirm={canConfirm}
+              onConfirm={confirmBooking}
+            />
+          </div>
+          {detailService && (
+            <ServiceDetailModal
+              key={detailService.id}
+              service={detailService}
+              isSelected={selectedServiceIds.includes(detailService.id)}
+              onClose={() => setDetailService(null)}
+              onChoose={() => chooseService(detailService.id)}
+            />
+          )}
+        </>
       )}
     </div>
   )
