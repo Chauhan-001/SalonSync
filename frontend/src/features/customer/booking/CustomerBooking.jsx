@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useApi } from '../../../hooks/useApi.js'
 import { apiRequest } from '../../../services/api.js'
+import './Booking.css'
 import {
   formatTime,
   generateTimeSlots,

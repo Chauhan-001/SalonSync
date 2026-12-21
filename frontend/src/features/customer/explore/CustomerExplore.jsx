@@ -74,8 +74,7 @@ export default function CustomerExplore() {
   }, [setQuery])
 
   function openBooking(salon) {
-    const salonId = salon.name.toLowerCase().replaceAll(' ', '-')
-    navigate(`/customer/book/${salonId}`)
+    navigate(`/customer/book/${salon.slug}`)
   }
 
   const toggleFavorite = useCallback(async (salon) => {

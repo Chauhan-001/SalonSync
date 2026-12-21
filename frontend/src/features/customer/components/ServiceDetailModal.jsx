@@ -1,5 +1,6 @@
 import { memo, useState } from 'react'
 import { X, Play, Pause } from 'lucide-react'
+import './ServiceDetailModal.css'
 
 function ServiceDetailModal({ service, isSelected, onClose, onChoose }) {
   const [isPreviewPlaying, setIsPreviewPlaying] = useState(false)

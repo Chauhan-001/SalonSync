@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
+import './OwnerAppointments.css'
 import { useApi } from '../../../hooks/useApi.js'
 import { apiRequest } from '../../../services/api.js'
 import OwnerPageHeading from '../components/OwnerPageHeading.jsx'

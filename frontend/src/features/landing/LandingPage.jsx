@@ -5,6 +5,7 @@ import FeaturesSection from './components/FeaturesSection.jsx'
 import HowItWorks from './components/HowItWorks.jsx'
 import CTASection from './components/CTASection.jsx'
 import Footer from './components/Footer.jsx'
+import './LandingPage.css'
 
 export default function LandingPage() {
   return (
