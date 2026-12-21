@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Heart } from 'lucide-react'
 import './Favorites.css'
-import SalonCard from '../components/SalonCard.jsx'
+import SalonCard from '../../../components/customer/SalonCard.jsx'
 import { apiRequest } from '../../../services/api.js'
 
 function CustomerFavorites() {

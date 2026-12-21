@@ -1,13 +1,13 @@
-import { useCallback, useMemo, useState } from 'react'
-import { Square } from 'lucide-react'
-import './Appointments.css'
-import AppointmentRow from '../components/AppointmentRow.jsx'
-import CustomerModal from '../components/CustomerModal.jsx'
-import { apiRequest } from '../../../services/api.js'
+import { useCallback, useState } from 'react'
 import { useApi } from '../../../hooks/useApi.js'
+import { apiRequest } from '../../../services/api.js'
 import { formatTime } from '../../availabilityData.js'
+import AppointmentTabs from './components/AppointmentTabs.jsx'
+import AppointmentList from './components/AppointmentList.jsx'
+import AppointmentDetailModal from './components/AppointmentDetailModal.jsx'
+import RescheduleModal from './components/RescheduleModal.jsx'
 
-function CustomerAppointments() {
+export default function CustomerAppointments() {
   const [activeTab, setActiveTab] = useState('upcoming')
   const [selectedAppointment, setSelectedAppointment] = useState(null)
   const [error, setError] = useState('')
@@ -27,25 +27,17 @@ function CustomerAppointments() {
     []
   )
 
-  const appointments = useMemo(() => appointmentsData || [], [appointmentsData])
+  const appointments = appointmentsData || []
 
-  const filteredAppointments = useMemo(
-    () =>
-      appointments.filter(
-        (appointment) => appointment.type === activeTab,
-      ),
-    [activeTab, appointments],
+  const filteredAppointments = appointments.filter(
+    (appointment) => appointment.type === activeTab,
   )
-  const upcomingCount = useMemo(
-    () =>
-      appointments.filter((item) => item.type === 'upcoming').length,
-    [appointments],
-  )
-  const pastCount = useMemo(
-    () =>
-      appointments.filter((item) => item.type === 'past').length,
-    [appointments],
-  )
+  const upcomingCount = appointments.filter(
+    (item) => item.type === 'upcoming',
+  ).length
+  const pastCount = appointments.filter(
+    (item) => item.type === 'past',
+  ).length
 
   const cancelAppointment = useCallback(async () => {
     if (!selectedAppointment || isCancelling) return
@@ -108,121 +100,35 @@ function CustomerAppointments() {
       </section>
       {error && <p className="appointments-error">{error}</p>}
 
-      <div className="appointments-tabs" aria-label="Appointment filters">
-        <button
-          type="button"
-          className={activeTab === 'upcoming' ? 'appointments-tab--active' : ''}
-          aria-pressed={activeTab === 'upcoming'}
-          onClick={() => setActiveTab('upcoming')}
-        >
-          Upcoming
-          <span>{upcomingCount}</span>
-        </button>
-        <button
-          type="button"
-          className={activeTab === 'past' ? 'appointments-tab--active' : ''}
-          aria-pressed={activeTab === 'past'}
-          onClick={() => setActiveTab('past')}
-        >
-          Past
-          <span>{pastCount}</span>
-        </button>
-      </div>
+      <AppointmentTabs
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        upcomingCount={upcomingCount}
+        pastCount={pastCount}
+      />
 
-      <section className="appointments-list" aria-live="polite">
-        {filteredAppointments.length > 0 ? (
-          filteredAppointments.map((appointment) => (
-            <AppointmentRow
-              key={appointment.id}
-              appointment={appointment}
-              onView={() => setSelectedAppointment(appointment)}
-            />
-          ))
-        ) : (
-          <div className="appointments-empty">
-            <span aria-hidden="true"><Square size={24} /></span>
-            <h2>No appointments here</h2>
-            <p>Your appointments will appear in this section.</p>
-          </div>
-        )}
-      </section>
+      <AppointmentList
+        filteredAppointments={filteredAppointments}
+        onView={setSelectedAppointment}
+      />
 
-      {selectedAppointment && (
-        <CustomerModal
-          title="Appointment details"
-          subtitle="Booking details for your visit."
-          onClose={() => setSelectedAppointment(null)}
-        >
-          <dl className="customer-modal__details">
-            <div><dt>Salon</dt><dd>{selectedAppointment.salon}</dd></div>
-            <div><dt>Service</dt><dd>{selectedAppointment.service}</dd></div>
-            <div><dt>Date</dt><dd>{selectedAppointment.day} {selectedAppointment.month}</dd></div>
-            <div><dt>Time</dt><dd>{selectedAppointment.time}</dd></div>
-            <div><dt>Location</dt><dd>{selectedAppointment.location}</dd></div>
-            <div><dt>Status</dt><dd>{selectedAppointment.status}</dd></div>
-          </dl>
-          {selectedAppointment.status !== 'Cancelled' && (
-            <div className="customer-modal__actions">
-              <button
-                className="customer-modal__cancel"
-                type="button"
-                disabled={isCancelling}
-                onClick={cancelAppointment}
-              >
-                {isCancelling ? 'Cancelling…' : 'Cancel appointment'}
-              </button>
-              <button
-                type="button"
-                onClick={openReschedule}
-                className="customer-modal__reschedule"
-              >
-                Reschedule
-              </button>
-            </div>
-          )}
-        </CustomerModal>
-      )}
+      <AppointmentDetailModal
+        selectedAppointment={selectedAppointment}
+        isCancelling={isCancelling}
+        onClose={() => setSelectedAppointment(null)}
+        onCancel={cancelAppointment}
+        onOpenReschedule={openReschedule}
+      />
 
-      {rescheduling && (
-        <CustomerModal
-          title="Reschedule appointment"
-          subtitle="Choose a new date and time."
-          onClose={closeReschedule}
-        >
-          <form onSubmit={submitReschedule} className="customer-modal__reschedule-form">
-            <div className="owner-modal__field">
-              <label htmlFor="reschedule-date">New date</label>
-              <input
-                id="reschedule-date"
-                type="date"
-                value={rescheduleDate}
-                onChange={(event) => setRescheduleDate(event.target.value)}
-                required
-              />
-            </div>
-            <div className="owner-modal__field">
-              <label htmlFor="reschedule-time">New time</label>
-              <input
-                id="reschedule-time"
-                type="time"
-                value={rescheduleTime}
-                onChange={(event) => setRescheduleTime(event.target.value)}
-                required
-              />
-            </div>
-            <div className="customer-modal__actions">
-              <button type="button" onClick={closeReschedule}>
-                Cancel
-              </button>
-              <button type="submit">
-                Confirm reschedule
-              </button>
-            </div>
-          </form>
-        </CustomerModal>
-      )}
+      <RescheduleModal
+        rescheduling={rescheduling}
+        rescheduleDate={rescheduleDate}
+        rescheduleTime={rescheduleTime}
+        onClose={closeReschedule}
+        onSubmit={submitReschedule}
+        onDateChange={setRescheduleDate}
+        onTimeChange={setRescheduleTime}
+      />
     </div>
   )
 }
-
-export default CustomerAppointments

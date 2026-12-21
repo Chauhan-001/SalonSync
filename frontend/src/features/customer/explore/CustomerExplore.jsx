@@ -1,14 +1,15 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Search, Diamond } from 'lucide-react'
+import { Diamond } from 'lucide-react'
 import './Explore.css'
-import SalonCard from '../components/SalonCard.jsx'
 import { apiRequest } from '../../../services/api.js'
+import SearchBar from './components/SearchBar.jsx'
+import CategoryFilters from './components/CategoryFilters.jsx'
+import SalonGrid from './components/SalonGrid.jsx'
 
 const categories = ['All', 'Haircut', 'Facial', 'Spa', 'Makeup']
 
-function CustomerExplore() {
-  const navigate = useNavigate()
+export default function CustomerExplore() {
   const [searchParams, setSearchParams] = useSearchParams()
   const rawQuery = searchParams.get('query') || ''
   const query = useDeferredValue(rawQuery)
@@ -16,6 +17,7 @@ function CustomerExplore() {
   const [salons, setSalons] = useState([])
   const [favorites, setFavorites] = useState([])
   const [error, setError] = useState('')
+  const navigate = useNavigate()
 
   useEffect(() => {
     let active = true
@@ -58,7 +60,7 @@ function CustomerExplore() {
         !normalizedQuery ||
         salon.name.toLowerCase().includes(normalizedQuery) ||
         salon.location.toLowerCase().includes(normalizedQuery) ||
-        salonCategories.some((item) =>
+          salonCategories.some((item) =>
           item.toLowerCase().includes(normalizedQuery),
         )
 
@@ -111,30 +113,12 @@ function CustomerExplore() {
       {error && <p className="explore-error">{error}</p>}
 
       <section className="explore-controls" aria-label="Salon filters">
-        <label className="explore-search">
-          <span aria-hidden="true"><Search size={16} /></span>
-          <span className="sr-only">Search salons</span>
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search salon, area, or service"
-          />
-        </label>
-
-        <div className="explore-categories" aria-label="Service categories">
-          {categories.map((item) => (
-            <button
-              key={item}
-              className={category === item ? 'explore-category--active' : ''}
-              type="button"
-              aria-pressed={category === item}
-              onClick={() => setCategory(item)}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
+        <SearchBar query={query} onSearchChange={setQuery} />
+        <CategoryFilters
+          categories={categories}
+          category={category}
+          setCategory={setCategory}
+        />
       </section>
 
       <section className="explore-results" aria-live="polite">
@@ -151,29 +135,12 @@ function CustomerExplore() {
         </div>
 
         {filteredSalons.length > 0 ? (
-          <div className="explore-grid">
-            {filteredSalons.map((salon) => (
-              <SalonCard
-                key={salon.name}
-                salon={{
-                  ...salon,
-                  initial: salon.name.charAt(0),
-                  price: salon.services[0]
-                    ? `From ₹${salon.services[0].price}`
-                    : 'No services',
-                  rating: salon.rating || '4.9',
-                  color: 'linear-gradient(145deg, #d7bdc3, #8f6674)',
-                }}
-                onAction={() => openBooking(salon)}
-                favoriteActionLabel={
-                  favoriteIds.has(salon.ownerId)
-                    ? 'Saved'
-                    : 'Save'
-                }
-                onFavorite={() => toggleFavorite(salon)}
-              />
-            ))}
-          </div>
+          <SalonGrid
+            filteredSalons={filteredSalons}
+            favoriteIds={favoriteIds}
+            onSalonAction={openBooking}
+            onFavorite={toggleFavorite}
+          />
         ) : (
           <div className="explore-empty">
             <span aria-hidden="true"><Diamond size={24} /></span>
@@ -188,5 +155,3 @@ function CustomerExplore() {
     </div>
   )
 }
-
-export default CustomerExplore
