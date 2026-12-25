@@ -32,7 +32,7 @@ const ownerLinks = [
   { label: 'Customers', to: '/owner/customers', icon: 'Customers' },
   { label: 'Staff', to: '/owner/staff', icon: 'Staff' },
   { label: 'Billing', to: '/owner/billing/new', icon: 'Billing' },
-  { label: 'Schedule', to: '/owner/schedule', icon: 'Schedule', featured: true },
+  { label: 'Schedule', to: '/owner/schedule', icon: 'Schedule' },
 ]
 
 function OwnerSidebar() {
@@ -44,13 +44,7 @@ function OwnerSidebar() {
         to={link.to}
         end={link.to === '/owner'}
         className={({ isActive }) =>
-          [
-            'owner-sidebar__link',
-            link.featured ? 'owner-sidebar__link--featured' : '',
-            isActive ? 'owner-sidebar__link--active' : '',
-          ]
-            .filter(Boolean)
-            .join(' ')
+          `owner-sidebar__link${isActive ? ' owner-sidebar__link--active' : ''}`
         }
       >
         <span aria-hidden="true">{Icon && <Icon size={18} />}</span>

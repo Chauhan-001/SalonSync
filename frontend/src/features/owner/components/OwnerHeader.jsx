@@ -50,13 +50,13 @@ function OwnerHeader({ user }) {
   return (
     <header className="owner-header">
       <Link className="owner-header__brand" to="/owner" aria-label="SalonSync owner home">
-        <span aria-hidden="true">S</span>
+        <img className="owner-header__brand-logo" src="/favicon.svg" alt="" aria-hidden="true" />
         <strong>SalonSync</strong>
         <small>Owner Studio</small>
       </Link>
 
       <div
-        className="owner-header__actions"
+        className="owner-header__center"
         onMouseLeave={() => setShowNotifications(false)}
       >
         <button
@@ -79,6 +79,9 @@ function OwnerHeader({ user }) {
             <span>{notificationData.activeServices} active service{notificationData.activeServices === 1 ? '' : 's'}</span>
           </div>
         )}
+      </div>
+
+      <div className="owner-header__profile-wrap">
         <Link
           className="owner-header__profile-link"
           to="/owner/profile"
