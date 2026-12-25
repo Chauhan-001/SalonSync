@@ -11,6 +11,7 @@ import CustomerBookingPage from './features/customer/booking/CustomerBookingPage
 import CustomerReviewsPage from './features/customer/reviews/CustomerReviewsPage.jsx'
 import LandingPage from './features/landing/LandingPage.jsx'
 import OwnerPage from './features/owner/dashboard/OwnerPage.jsx'
+import OwnerSchedulePage from './features/owner/schedule/OwnerSchedulePage.jsx'
 import OwnerAppointmentsPage from './features/owner/appointments/OwnerAppointmentsPage.jsx'
 import OwnerServicesPage from './features/owner/services/OwnerServicesPage.jsx'
 import OwnerCustomersPage from './features/owner/customers/OwnerCustomersPage.jsx'
@@ -50,6 +51,7 @@ function App() {
 
         <Route element={<OwnerLayout />}>
           <Route path="/owner" element={<OwnerPage />} />
+          <Route path="/owner/schedule" element={<OwnerSchedulePage />} />
           <Route path="/owner/appointments" element={<OwnerAppointmentsPage />} />
           <Route path="/owner/services" element={<OwnerServicesPage />} />
           <Route path="/owner/customers" element={<OwnerCustomersPage />} />

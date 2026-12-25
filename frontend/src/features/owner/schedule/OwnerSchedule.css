@@ -1,0 +1,249 @@
+.owner-schedule-page {
+  width: min(100%, 1180px);
+  margin: 0 auto;
+  display: grid;
+  gap: 22px;
+}
+
+.owner-schedule-error {
+  margin: 0;
+  color: #a83243;
+  font-size: 13px;
+}
+
+.owner-schedule-week {
+  padding: 18px;
+  border: 1px solid #e8e3e5;
+  border-radius: 15px;
+  background: #fff;
+}
+
+.owner-schedule-week__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.owner-schedule-week__toolbar strong {
+  color: #31292f;
+  font-size: 15px;
+}
+
+.owner-schedule-week__toolbar button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid #e8e3e5;
+  border-radius: 8px;
+  color: #56374f;
+  background: #fff;
+  cursor: pointer;
+}
+
+.owner-schedule-week__toolbar button:hover {
+  background: #f5edef;
+}
+
+.owner-schedule-today,
+.owner-schedule-refresh {
+  width: auto !important;
+  padding: 0 12px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.owner-schedule-refresh {
+  margin-left: auto;
+}
+
+.owner-schedule-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.owner-schedule-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 6px;
+  border: 1px solid #e8e3e5;
+  border-radius: 12px;
+  color: #81777d;
+  background: #fff;
+  cursor: pointer;
+}
+
+.owner-schedule-day small {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.owner-schedule-day strong {
+  color: #31292f;
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.owner-schedule-day span {
+  font-size: 10px;
+}
+
+.owner-schedule-day--today {
+  border-color: #d9b88f;
+}
+
+.owner-schedule-day--selected {
+  border-color: #56374f;
+  color: #fff;
+  background: #56374f;
+}
+
+.owner-schedule-day--selected strong,
+.owner-schedule-day--selected span {
+  color: #fff;
+}
+
+.owner-schedule-day-view {
+  display: grid;
+  gap: 14px;
+}
+
+.owner-schedule-day-view__heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.owner-schedule-day-view__heading h2 {
+  margin: 0;
+  color: #31292f;
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.owner-schedule-day-view__heading span {
+  color: #81777d;
+  font-size: 12px;
+}
+
+.owner-schedule-list {
+  display: grid;
+  gap: 10px;
+}
+
+.owner-schedule-item {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border: 1px solid #e8e3e5;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.owner-schedule-item__time strong {
+  color: #56374f;
+  font-size: 13px;
+}
+
+.owner-schedule-item__details {
+  display: grid;
+  gap: 4px;
+}
+
+.owner-schedule-item__details strong {
+  color: #31292f;
+  font-size: 13px;
+}
+
+.owner-schedule-item__details span {
+  color: #81777d;
+  font-size: 11px;
+}
+
+.owner-schedule-item__status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: #286646;
+  background: #e8f4ea;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.owner-schedule-item__amount {
+  color: #31292f;
+  font-size: 13px;
+}
+
+.owner-schedule-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 240px;
+  padding: 36px 24px;
+  border: 1px dashed #e0d5d9;
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+}
+
+.owner-schedule-empty span {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 16px;
+  color: #56374f;
+  background: #f3eaed;
+}
+
+.owner-schedule-empty h3 {
+  margin: 0;
+  color: #31292f;
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.owner-schedule-empty p {
+  margin: 0;
+  color: #81777d;
+  font-size: 13px;
+}
+
+.owner-schedule-empty a {
+  margin-top: 4px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  color: #faf6f1;
+  background: #351b2d;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 780px) {
+  .owner-schedule-days {
+    grid-template-columns: repeat(7, minmax(64px, 1fr));
+    overflow-x: auto;
+  }
+
+  .owner-schedule-item {
+    grid-template-columns: 1fr auto;
+  }
+
+  .owner-schedule-item__time {
+    grid-column: 1 / -1;
+  }
+}

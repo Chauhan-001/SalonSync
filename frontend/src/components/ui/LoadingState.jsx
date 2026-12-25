@@ -4,9 +4,14 @@ export default function LoadingState({
   label = 'Loading…',
   skeleton = false,
   rows = 4,
+  compact = false,
 }) {
   return (
-    <div className="loading-state" role="status" aria-live="polite">
+    <div
+      className={`loading-state${compact ? ' loading-state--compact' : ''}`}
+      role="status"
+      aria-live="polite"
+    >
       <span className="loading-state__spinner" aria-hidden="true" />
       <span className="loading-state__label">{label}</span>
       {skeleton && (

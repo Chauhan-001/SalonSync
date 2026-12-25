@@ -1,7 +1,6 @@
 .billing-page {
-  max-width: 1200px;
+  width: min(100%, 1180px);
   margin: 0 auto;
-  padding: 32px 20px;
 }
 
 .billing-header {

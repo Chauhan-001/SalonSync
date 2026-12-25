@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import './OwnerAppointments.css'
-import { useCachedApi } from '../../../hooks/useApi.js'
+import { useApi } from '../../../hooks/useApi.js'
 import { apiRequest } from '../../../services/api.js'
 import OwnerPageHeading from '../components/OwnerPageHeading.jsx'
 import AppointmentTabs from './components/AppointmentTabs.jsx'
@@ -20,7 +20,7 @@ export default function OwnerAppointments() {
   const [rescheduleDate, setRescheduleDate] = useState('')
   const [rescheduleTime, setRescheduleTime] = useState('')
 
-  const { data: dashboardData, refetch: refetchAppointments, isLoading } = useCachedApi(
+  const { data: dashboardData, refetch: refetchAppointments, isLoading } = useApi(
     async () => {
       const [appointmentResult, serviceResult] = await Promise.all([
         apiRequest('/api/owner/appointments'),
@@ -30,8 +30,7 @@ export default function OwnerAppointments() {
         appointments: appointmentResult.appointments,
         services: serviceResult.services,
       }
-    },
-    'owner-appointments'
+    }
   )
 
   const appointments = useMemo(() => dashboardData?.appointments || [], [
@@ -175,9 +174,13 @@ export default function OwnerAppointments() {
 
   return (
     <div className="owner-appointments-page">
-      {isLoading && <LoadingState label="Loading appointments…" skeleton />}
-      {!isLoading && (
+      {isLoading && !dashboardData ? (
+        <LoadingState label="Loading appointments…" skeleton />
+      ) : (
         <>
+          {isLoading && (
+            <LoadingState label="Refreshing appointments…" compact />
+          )}
           <OwnerPageHeading
             eyebrow="BOOKING MANAGEMENT"
             title="Appointments"

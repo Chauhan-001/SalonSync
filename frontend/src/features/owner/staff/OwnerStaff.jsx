@@ -226,9 +226,12 @@ function OwnerStaff() {
             </div>
           ) : (
             <div className="owner-staff-empty">
-              <span aria-hidden="true"><UserPlus size={32} /></span>
+              <span aria-hidden="true"><UserPlus size={24} /></span>
               <h2>No active staff</h2>
               <p>Add your first team member to get started.</p>
+              <button type="button" onClick={openAddStaff}>
+                Add staff member
+              </button>
             </div>
           )}
         </div>
