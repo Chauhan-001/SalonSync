@@ -74,7 +74,7 @@ export default function CustomerExplore() {
   }, [setQuery])
 
   function openBooking(salon) {
-    navigate(`/customer/book/${salon.slug}`)
+    navigate(`/customer/book/${salon.slug || salon.ownerId}`)
   }
 
   const toggleFavorite = useCallback(async (salon) => {

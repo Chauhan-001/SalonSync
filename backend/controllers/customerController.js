@@ -109,8 +109,16 @@ export async function listCustomerSalons(req, res, next) {
 
 export async function getCustomerSalon(req, res, next) {
   try {
+    const identifier = decodeURIComponent(req.params.salonSlug || '')
+    const normalized = slugify(identifier)
     const result = await listCustomerSalonsPayload()
-    const salon = result.find((item) => item.slug === req.params.salonSlug)
+    const salon = result.find(
+      (item) =>
+        item.id === identifier ||
+        item.slug === identifier ||
+        item.slug === normalized ||
+        slugify(item.name) === normalized
+    )
 
     if (!salon) {
       return res.status(404).json({ message: 'Salon not found.' })

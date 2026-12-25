@@ -1,5 +1,6 @@
 export default function CalendarSection({
   currentMonth,
+  monthOffset,
   calendarDays,
   selectedDate,
   changeMonth,
@@ -23,8 +24,8 @@ export default function CalendarSection({
         <button
           type="button"
           aria-label="Previous month"
-          disabled={currentMonth.getMonth() === 0}
-          onClick={() => changeMonth(currentMonth.getMonth() - 1)}
+          disabled={monthOffset <= 0}
+          onClick={() => changeMonth(monthOffset - 1)}
         >
           ←
         </button>
@@ -32,8 +33,8 @@ export default function CalendarSection({
         <button
           type="button"
           aria-label="Next month"
-          disabled={currentMonth.getMonth() === 11}
-          onClick={() => changeMonth(currentMonth.getMonth() + 1)}
+          disabled={monthOffset >= 11}
+          onClick={() => changeMonth(monthOffset + 1)}
         >
           →
         </button>

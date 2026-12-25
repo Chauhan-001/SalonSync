@@ -1,6 +1,4 @@
-const apiBaseUrl = (
-  import.meta.env.VITE_API_URL || 'http://localhost:3000'
-).replace(/\/$/, '')
+const apiBaseUrl = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 
 export async function apiRequest(path, options = {}) {
   const { headers, ...requestOptions } = options

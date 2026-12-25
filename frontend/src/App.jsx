@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import LoginPage from './features/auth/LoginPage.jsx'
 import SignupPage from './features/auth/SignupPage.jsx'
 import ForgotPasswordPage from './features/auth/ForgotPasswordPage.jsx'
@@ -22,6 +22,7 @@ import BillingPage from './features/owner/billing/BillingPage.jsx'
 import BillHistoryPage from './features/owner/billing/BillHistoryPage.jsx'
 import InvoiceViewPage from './features/owner/billing/InvoiceViewPage.jsx'
 import ProfilePage from './features/profile/ProfilePage.jsx'
+import NotFoundPage from './features/NotFoundPage.jsx'
 import AppLayout from './components/layout/AppLayout.jsx'
 import OwnerLayout from './features/owner/components/OwnerLayout.jsx'
 
@@ -62,7 +63,7 @@ function App() {
         </Route>
 
         <Route path="/owner/profile" element={<ProfilePage role="owner" />} />
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   )

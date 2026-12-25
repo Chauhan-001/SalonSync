@@ -55,8 +55,7 @@ function CustomerFavorites() {
   }
 
   function openBooking(salon) {
-    const salonId = salon.name.toLowerCase().replaceAll(' ', '-')
-    navigate(`/customer/book/${salonId}`)
+    navigate(`/customer/book/${salon.slug || salon.ownerId}`)
   }
 
   return (

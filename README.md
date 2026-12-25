@@ -42,7 +42,7 @@ SalonSync is an all-in-one salon management platform that helps salon owners man
 - bcryptjs (password hashing)
 - Cookie-parser (session cookies)
 
-**API:** `https://salon-sync-mu.vercel.app/` (same domain serves frontend)
+**API:** `https://salon-sync-mu.vercel.app/api` (proxied to the Render backend via `vercel.json`)
 
 ---
 
@@ -187,6 +187,14 @@ npm run build
 ```
 
 This generates the `dist/` folder which can be deployed to any static hosting service (Vercel, Netlify, etc.).
+
+### Vercel deployment
+
+`vercel.json` (in `frontend/`, or at the repo root if Root Directory is `.`) provides:
+- `/api/(.*)` → `https://salonsync-lsir.onrender.com/api/$1` proxy so the same domain serves both frontend and API.
+- `/(.*)` → `/index.html` SPA fallback so deep links and refreshes (e.g. `/customer/book/:salonSlug`) work instead of returning `404 NOT_FOUND`.
+
+Set `VITE_API_URL` to an **empty value** in the Vercel project environment so requests use the same-origin `/api` proxy. For local development, keep `VITE_API_URL=http://localhost:3000`.
 
 ---
 

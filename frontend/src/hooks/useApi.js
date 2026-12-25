@@ -89,25 +89,31 @@ export function useCachedApi(apiFn, cacheKey, options = {}) {
   const cachedData = apiCache.get(cacheKeyValue)
 
   // Initialize state from cache if available
-  const [data, setData] = useState(() => cachedData ? cachedData.data : null)
-  const [error, setError] = useState(null)
-  const [isLoading, setIsLoading] = useState(immediate && !cachedData)
+  const [dataState, setDataState] = useState(() => ({
+    key: cacheKeyValue,
+    data: cachedData ? cachedData.data : null,
+  }))
+  const [errorState, setErrorState] = useState({ key: null, error: null })
+  const [loadingState, setLoadingState] = useState({
+    key: cacheKeyValue,
+    value: immediate && !cachedData,
+  })
 
   const execute = async (...args) => {
-    setIsLoading(true)
-    setError(null)
+    setLoadingState({ key: cacheKeyValue, value: true })
+    setErrorState({ key: cacheKeyValue, error: null })
     try {
       const result = await apiFnRef.current(...args)
       if (active.current) {
-        setData(result)
-        setIsLoading(false)
+        setDataState({ key: cacheKeyValue, data: result })
+        setLoadingState({ key: cacheKeyValue, value: false })
         apiCache.set(cacheKeyValue, result)
       }
       return result
     } catch (requestError) {
       if (active.current) {
-        setError(requestError)
-        setIsLoading(false)
+        setErrorState({ key: cacheKeyValue, error: requestError })
+        setLoadingState({ key: cacheKeyValue, value: false })
       }
       throw requestError
     }
@@ -115,28 +121,24 @@ export function useCachedApi(apiFn, cacheKey, options = {}) {
 
   useEffect(() => {
     active.current = true
-
-    // Show cached data immediately if available
-    if (immediate && cachedData) {
-      setData(cachedData.data)
-      setIsLoading(false)
-    }
+    const cached = apiCache.get(cacheKeyValue)
 
     // Fetch fresh data in background
     if (immediate) {
       apiFnRef.current().then(result => {
         if (active.current) {
-          setData(result)
-          setIsLoading(false)
+          setDataState({ key: cacheKeyValue, data: result })
+          setLoadingState({ key: cacheKeyValue, value: false })
           apiCache.set(cacheKeyValue, result)
+          setErrorState({ key: cacheKeyValue, error: null })
         }
       }).catch(requestError => {
         if (active.current) {
           // Only set error if we don't have cached data
-          if (!cachedData) {
-            setError(requestError)
+          if (!cached) {
+            setErrorState({ key: cacheKeyValue, error: requestError })
           }
-          setIsLoading(false)
+          setLoadingState({ key: cacheKeyValue, value: false })
         }
       })
     }
@@ -145,6 +147,18 @@ export function useCachedApi(apiFn, cacheKey, options = {}) {
       active.current = false
     }
   }, [immediate, cacheKeyValue])
+
+  const data =
+    dataState.key === cacheKeyValue
+      ? dataState.data
+      : cachedData
+        ? cachedData.data
+        : null
+  const error = errorState.key === cacheKeyValue ? errorState.error : null
+  const isLoading =
+    loadingState.key === cacheKeyValue
+      ? loadingState.value
+      : immediate && !cachedData
 
   return { data, error, isLoading, execute, refetch: execute }
 }

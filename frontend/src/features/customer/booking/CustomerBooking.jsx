@@ -1,13 +1,14 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft } from 'lucide-react'
 import { useCachedApi } from '../../../hooks/useApi.js'
 import { apiRequest } from '../../../services/api.js'
 import './Booking.css'
 import {
+  defaultAvailability,
   formatTime,
   generateTimeSlots,
   getMonthDays,
-  loadAvailability,
   parseDateKey,
   toDateKey,
 } from '../../availabilityData.js'
@@ -37,20 +38,28 @@ export default function CustomerBooking() {
   const [selectedTime, setSelectedTime] = useState('')
   const [detailService, setDetailService] = useState(null)
   const [monthOffset, setMonthOffset] = useState(0)
+  const [bookingError, setBookingError] = useState('')
 
-  const { data: salonData, isLoading: salonLoading } = useCachedApi(
+  const { data: salonData, error: salonError, isLoading: salonLoading } = useCachedApi(
     async () => {
-      const result = await apiRequest(`/api/customer/salons/${salonId}`)
+      const result = await apiRequest(
+        `/api/customer/salons/${encodeURIComponent(salonId)}`
+      )
+      const salon = result.salon
       return {
-        ...result.salon,
-        initial: result.salon.name.charAt(0),
+        ...salon,
+        initial: salon.name.charAt(0),
         color: 'linear-gradient(145deg, #d7bdc3, #8f6674)',
+        rating: salon.rating || '4.9',
       }
     },
     `salon-${salonId}`
   )
 
-  const availability = loadAvailability()
+  const availability = useMemo(
+    () => ({ ...defaultAvailability, ...(salonData?.availability || {}) }),
+    [salonData]
+  )
 
   const services = useMemo(
     () =>
@@ -58,7 +67,7 @@ export default function CustomerBooking() {
         ...service,
         shortDescription: service.description,
         mediaColor: 'linear-gradient(145deg, #d7bdc3, #8f6674)',
-        mediaLabel: service.category.toUpperCase(),
+        mediaLabel: (service.category || 'Service').toUpperCase(),
         includes: [
           'Professional consultation',
           'Salon-quality treatment',
@@ -112,6 +121,7 @@ export default function CustomerBooking() {
 
   const confirmBooking = useCallback(async () => {
     if (canConfirm) {
+      setBookingError('')
       try {
         await apiRequest('/api/customer/appointments', {
           method: 'POST',
@@ -123,7 +133,7 @@ export default function CustomerBooking() {
           }),
         })
       } catch (requestError) {
-        console.error(requestError.message)
+        setBookingError(requestError.message)
       }
     }
   }, [canConfirm, salonData, selectedServiceIds, selectedDate, selectedTime])
@@ -145,7 +155,34 @@ export default function CustomerBooking() {
     )
   }, [])
 
-  if (!salonData) return null
+  if (salonError) {
+    return (
+      <div className="booking-page">
+        <Link className="booking-back" to="/customer/explore">
+          <ArrowLeft size={16} /> Back to explore
+        </Link>
+        <div className="booking-error-state">
+          <h1>
+            {salonError.status === 404
+              ? 'Salon not found'
+              : 'Could not load salon details'}
+          </h1>
+          <p className="booking-error">{salonError.message}</p>
+          <Link to="/customer/explore">Browse salons</Link>
+        </div>
+      </div>
+    )
+  }
+
+  if (!salonData) {
+    return (
+      <div className="booking-page">
+        <div className="booking-loading">
+          <SkeletonCard />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="booking-page">
@@ -154,6 +191,7 @@ export default function CustomerBooking() {
           <SkeletonCard />
         </div>
       )}
+      {bookingError && <p className="booking-error">{bookingError}</p>}
       {!salonLoading && (
         <>
           <BookingHeader salonData={salonData} />
@@ -167,6 +205,7 @@ export default function CustomerBooking() {
               />
               <CalendarSection
                 currentMonth={currentMonth}
+                monthOffset={monthOffset}
                 calendarDays={calendarDays}
                 selectedDate={selectedDate}
                 changeMonth={changeMonth}

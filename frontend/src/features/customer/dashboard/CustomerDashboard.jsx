@@ -45,8 +45,7 @@ function CustomerDashboard({ user }) {
   )
 
   const openBooking = useCallback((salon) => {
-    const salonId = salon.name.toLowerCase().replaceAll(' ', '-')
-    navigate(`/customer/book/${salonId}`)
+    navigate(`/customer/book/${salon.slug || salon.ownerId}`)
   }, [navigate])
 
   return (
