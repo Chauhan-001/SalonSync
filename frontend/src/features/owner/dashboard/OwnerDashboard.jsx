@@ -5,6 +5,7 @@ import { Plus, Calendar, Package, UserPlus, Settings } from 'lucide-react'
 import StatCard from '../components/StatCard.jsx'
 import OwnerAppointmentRow from '../components/OwnerAppointmentRow.jsx'
 import OwnerModal from '../components/OwnerModal.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 import { apiRequest } from '../../../services/api.js'
 import { useApi } from '../../../hooks/useApi.js'
 import { getGreeting } from '../../availabilityData.js'
@@ -16,6 +17,7 @@ function OwnerDashboard({ user }) {
   const {
     data: dashboardData,
     error: apiError,
+    isLoading,
     refetch: refetchDashboard,
   } = useApi(
     async () => {
@@ -83,6 +85,21 @@ function OwnerDashboard({ user }) {
       setError(requestError.message)
     }
   }, [refetchDashboard])
+
+  if (isLoading) {
+    return (
+      <div className="owner-dashboard">
+        <section className="owner-welcome">
+          <div>
+            <p>OWNER DASHBOARD</p>
+            <h1>{getGreeting()}, {firstName}.</h1>
+            <span>Here is what is happening at your salon today.</span>
+          </div>
+        </section>
+        <LoadingState label="Loading dashboard…" skeleton />
+      </div>
+    )
+  }
 
   return (
     <div className="owner-dashboard">

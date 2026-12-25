@@ -3,6 +3,7 @@ import { Save, Trash2 } from 'lucide-react'
 import './BillingPage.css'
 import { apiRequest } from '../../../services/api.js'
 import Button from '../../../components/ui/Button.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 
 function BillingPage() {
   const [services, setServices] = useState([])
@@ -17,6 +18,7 @@ function BillingPage() {
   const [discountValue, setDiscountValue] = useState('')
   const [paymentMethod, setPaymentMethod] = useState('cash')
   const [isSaving, setIsSaving] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -34,7 +36,10 @@ function BillingPage() {
         setSettings(settingsResult.settings || null)
       })
       .catch((requestError) => {
-        setError(requestError.message)
+        if (active) setError(requestError.message)
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
       })
     return () => {
       active = false
@@ -205,6 +210,10 @@ function BillingPage() {
       setIsSaving(false)
     }
   }, [customerName, customerPhone, customerId, appointmentId, items, discountType, discountValue, paymentMethod, isSaving])
+
+  if (isLoading) {
+    return <LoadingState label="Loading billing details…" />
+  }
 
   return (
     <div className="billing-page">

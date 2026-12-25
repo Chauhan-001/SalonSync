@@ -3,6 +3,7 @@ import { Square, Package, Circle, Star } from 'lucide-react'
 import './OwnerAnalytics.css'
 import OwnerPageHeading from '../components/OwnerPageHeading.jsx'
 import StatCard from '../components/StatCard.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 import { apiRequest } from '../../../services/api.js'
 
 function OwnerAnalytics() {
@@ -37,7 +38,7 @@ function OwnerAnalytics() {
           title="Analytics"
           description="Track your salon performance and growth."
         />
-        <p className="owner-analytics-loading">Loading analytics…</p>
+        <LoadingState label="Loading analytics…" />
       </div>
     )
   }

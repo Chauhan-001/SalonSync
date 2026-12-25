@@ -3,6 +3,7 @@ import { Filter, Clock } from 'lucide-react'
 import './BillHistory.css'
 import { apiRequest } from '../../../services/api.js'
 import Button from '../../../components/ui/Button.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 
 function BillHistory() {
   const [bills, setBills] = useState([])
@@ -132,7 +133,7 @@ function BillHistory() {
 
       <div className="bill-history-list">
         {isLoading ? (
-          <div className="bill-history-loading">Loading bills…</div>
+          <LoadingState label="Loading bills…" skeleton />
         ) : filtered.length > 0 ? (
           <table className="bill-history-table">
             <thead>

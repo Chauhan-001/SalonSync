@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom'
 import './InvoiceView.css'
 import { apiRequest } from '../../../services/api.js'
 import Button from '../../../components/ui/Button.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 
 function InvoiceView() {
   const { billId } = useParams()
@@ -52,9 +53,7 @@ function InvoiceView() {
 
   if (isLoading) {
     return (
-      <div className="invoice-loading">
-        <span>Loading invoice…</span>
-      </div>
+      <LoadingState label="Loading invoice…" />
     )
   }
 

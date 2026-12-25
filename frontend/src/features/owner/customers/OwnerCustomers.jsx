@@ -1,13 +1,18 @@
 import { useCallback, useState } from 'react'
-import { Search, Circle } from 'lucide-react'
+import { Search, Users } from 'lucide-react'
 import './OwnerCustomers.css'
 import OwnerPageHeading from '../components/OwnerPageHeading.jsx'
 import OwnerModal from '../components/OwnerModal.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 import { apiRequest } from '../../../services/api.js'
 import { useApi } from '../../../hooks/useApi.js'
 
 function OwnerCustomers() {
-  const { data: customersData, refetch: refetchCustomers } = useApi(
+  const {
+    data: customersData,
+    isLoading,
+    refetch: refetchCustomers,
+  } = useApi(
     async () => {
       const result = await apiRequest('/api/owner/customers')
       return result.customers || []
@@ -72,39 +77,62 @@ function OwnerCustomers() {
       </label>
 
       <section className="owner-customer-list" aria-live="polite">
-        <div className="owner-customer-list__header">
-          <span>Customer</span>
-          <span>Visits</span>
-          <span>Total spent</span>
-          <span>Last visit</span>
-          <span />
-        </div>
-
-        {filteredCustomers.map((customer) => (
-          <article className="owner-customer-row" key={customer.id}>
-            <div className="owner-customer-row__profile">
-              <div aria-hidden="true">
-                {customer.name.charAt(0).toUpperCase()}
-              </div>
-              <span>
-                <strong>{customer.name}</strong>
-                <small>{customer.email}</small>
-              </span>
+        {isLoading ? (
+          <LoadingState label="Loading customers…" skeleton />
+        ) : (
+          <>
+            <div className="owner-customer-list__header">
+              <span>Customer</span>
+              <span>Visits</span>
+              <span>Total spent</span>
+              <span>Last visit</span>
+              <span />
             </div>
-            <strong>{customer.visits}</strong>
-            <strong>₹{customer.spent.toLocaleString('en-IN')}</strong>
-            <span>{customer.lastVisit}</span>
-            <button type="button" onClick={() => setSelectedCustomer(customer)}>
-              View profile
-            </button>
-          </article>
-        ))}
-        {filteredCustomers.length === 0 && (
-          <div className="owner-customer-empty">
-            <span aria-hidden="true"><Circle size={24} /></span>
-            <h2>No customers found</h2>
-            <p>Try a different name or email address.</p>
-          </div>
+
+            {filteredCustomers.map((customer) => (
+              <article className="owner-customer-row" key={customer.id}>
+                <div className="owner-customer-row__profile">
+                  <div aria-hidden="true">
+                    {customer.name.charAt(0).toUpperCase()}
+                  </div>
+                  <span>
+                    <strong>{customer.name}</strong>
+                    <small>{customer.email}</small>
+                  </span>
+                </div>
+                <strong>{customer.visits}</strong>
+                <strong>₹{customer.spent.toLocaleString('en-IN')}</strong>
+                <span>{customer.lastVisit}</span>
+                <button type="button" onClick={() => setSelectedCustomer(customer)}>
+                  View profile
+                </button>
+              </article>
+            ))}
+            {filteredCustomers.length === 0 && (
+              <div className="owner-customer-empty">
+                <span aria-hidden="true">
+                  {customers.length === 0 ? <Users size={24} /> : <Search size={24} />}
+                </span>
+                <h2>
+                  {customers.length === 0 ? 'No customers yet' : 'No customers found'}
+                </h2>
+                <p>
+                  {customers.length === 0
+                    ? 'Add your first customer to start tracking visits and billing.'
+                    : 'Try a different name or email address.'}
+                </p>
+                {customers.length === 0 ? (
+                  <button type="button" onClick={() => setShowAddCustomer(true)}>
+                    Add customer
+                  </button>
+                ) : (
+                  <button type="button" onClick={() => setQuery('')}>
+                    Clear search
+                  </button>
+                )}
+              </div>
+            )}
+          </>
         )}
       </section>
 

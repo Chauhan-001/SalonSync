@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 import './OwnerSettings.css'
 import OwnerPageHeading from '../components/OwnerPageHeading.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 import {
   defaultAvailability,
   getMonthDays,
@@ -20,6 +21,7 @@ function OwnerSettings() {
   const [monthOffset, setMonthOffset] = useState(0)
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState('')
+  const [isLoading, setIsLoading] = useState(true)
   const [gstRegistered, setGstRegistered] = useState(false)
   const [gstin, setGstIN] = useState('')
   const [businessState, setBusinessState] = useState('')
@@ -48,6 +50,9 @@ function OwnerSettings() {
       })
       .catch((requestError) => {
         if (active) setError(requestError.message)
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
       })
 
     return () => {
@@ -167,6 +172,19 @@ function OwnerSettings() {
       ),
     [currentMonth],
   )
+
+  if (isLoading) {
+    return (
+      <div className="owner-settings-page">
+        <OwnerPageHeading
+          eyebrow="SALON SETTINGS"
+          title="Settings"
+          description="Update your salon profile, hours, and contact details."
+        />
+        <LoadingState label="Loading settings…" />
+      </div>
+    )
+  }
 
   return (
     <div className="owner-settings-page">

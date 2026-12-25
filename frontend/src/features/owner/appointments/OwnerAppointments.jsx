@@ -8,7 +8,7 @@ import AppointmentList from './components/AppointmentList.jsx'
 import AddAppointmentModal from './components/AddAppointmentModal.jsx'
 import AppointmentDetailModal from './components/AppointmentDetailModal.jsx'
 import RescheduleModal from './components/RescheduleModal.jsx'
-import { SkeletonCard } from '../../../components/ui/Skeleton.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 
 export default function OwnerAppointments() {
   const [activeTab, setActiveTab] = useState('upcoming')
@@ -175,11 +175,7 @@ export default function OwnerAppointments() {
 
   return (
     <div className="owner-appointments-page">
-      {isLoading && (
-        <div className="appointments-loading">
-          <SkeletonCard />
-        </div>
-      )}
+      {isLoading && <LoadingState label="Loading appointments…" skeleton />}
       {!isLoading && (
         <>
           <OwnerPageHeading

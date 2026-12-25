@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Package } from 'lucide-react'
 import './Products.css'
 import OwnerPageHeading from '../components/OwnerPageHeading.jsx'
 import OwnerModal from '../components/OwnerModal.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 import { apiRequest } from '../../../services/api.js'
 
 function ProductManagement() {
   const [products, setProducts] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [editingProduct, setEditingProduct] = useState(null)
   const [error, setError] = useState('')
@@ -19,7 +22,10 @@ function ProductManagement() {
         if (active) setProducts(result.products || [])
       })
       .catch((requestError) => {
-        setError(requestError.message)
+        if (active) setError(requestError.message)
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
       })
     return () => {
       active = false
@@ -119,7 +125,9 @@ function ProductManagement() {
       {error && <p className="owner-products-error">{error}</p>}
 
       <section className="owner-products-grid" aria-live="polite">
-        {products.length > 0 ? (
+        {isLoading ? (
+          <LoadingState label="Loading products…" skeleton />
+        ) : products.length > 0 ? (
           products.map((item) => (
             <article key={item._id || item.id} className="owner-product-card">
               <div className="owner-product-card__top">
@@ -137,7 +145,7 @@ function ProductManagement() {
               {item.sku && <p className="owner-product-card__sku">SKU: {item.sku}</p>}
               <p className="owner-product-card__price">₹{item.price}</p>
               {item.gstRate > 0 && (
-                <span className="owner-service-card__gst">GST {item.gstRate}%</span>
+                <span className="owner-product-card__gst">GST {item.gstRate}%</span>
               )}
               <div className="owner-product-card__actions">
                 <button type="button" onClick={() => openEditProduct(item)}>
@@ -157,9 +165,14 @@ function ProductManagement() {
           ))
         ) : (
           <div className="owner-products-empty">
-            <span>📦</span>
+            <span className="owner-products-empty__icon" aria-hidden="true">
+              <Package size={24} />
+            </span>
             <h2>No products yet</h2>
             <p>Add your first retail product for billing.</p>
+            <button type="button" onClick={openAddProduct}>
+              Add product
+            </button>
           </div>
         )}
       </section>

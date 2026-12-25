@@ -3,6 +3,7 @@ import { UserPlus } from 'lucide-react'
 import './OwnerStaff.css'
 import OwnerPageHeading from '../components/OwnerPageHeading.jsx'
 import OwnerModal from '../components/OwnerModal.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 import { apiRequest } from '../../../services/api.js'
 import { useApi } from '../../../hooks/useApi.js'
 
@@ -14,7 +15,7 @@ const staffRoles = [
 ]
 
 function OwnerStaff() {
-  const { data: staffData, refetch: refetchStaff } = useApi(
+  const { data: staffData, isLoading, refetch: refetchStaff } = useApi(
     async () => {
       const result = await apiRequest('/api/owner/staff')
       return result.staff || []
@@ -173,7 +174,9 @@ function OwnerStaff() {
       <section className="owner-staff-grid" aria-live="polite">
         <div className="owner-staff-section">
           <h2>Active Staff</h2>
-          {staff.length > 0 ? (
+          {isLoading ? (
+            <LoadingState label="Loading staff…" skeleton />
+          ) : staff.length > 0 ? (
             <div className="owner-staff-grid__list">
               {staff.map((item) => (
                 <article key={item._id || item.id} className="owner-staff-card">

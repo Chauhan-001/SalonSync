@@ -2,13 +2,14 @@ import { useCallback, useMemo, useState } from 'react'
 import './OwnerServices.css'
 import OwnerPageHeading from '../components/OwnerPageHeading.jsx'
 import OwnerModal from '../components/OwnerModal.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 import { apiRequest } from '../../../services/api.js'
 import { useApi } from '../../../hooks/useApi.js'
 import { useOwnerNotifications } from '../ownerNotificationContext.js'
 
 function OwnerServices() {
   const { refreshNotifications } = useOwnerNotifications()
-  const { data: servicesData, refetch: refetchServices } = useApi(
+  const { data: servicesData, isLoading, refetch: refetchServices } = useApi(
     async () => {
       const result = await apiRequest('/api/owner/services')
       return result.services || []
@@ -107,6 +108,7 @@ function OwnerServices() {
       {error && <p className="owner-services-error">{error}</p>}
 
       <section className="owner-service-grid" aria-live="polite">
+        {isLoading && <LoadingState label="Loading services…" skeleton />}
         {services.map((service) => (
           <article className="owner-service-card" key={service.id}>
             <div className="owner-service-card__top">
