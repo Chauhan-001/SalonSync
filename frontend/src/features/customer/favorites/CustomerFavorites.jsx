@@ -3,12 +3,14 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Heart } from 'lucide-react'
 import './Favorites.css'
 import SalonCard from '../../../components/customer/SalonCard.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 import { apiRequest } from '../../../services/api.js'
 
 function CustomerFavorites() {
   const navigate = useNavigate()
   const [favorites, setFavorites] = useState([])
   const [error, setError] = useState('')
+  const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
     let active = true
@@ -29,6 +31,9 @@ function CustomerFavorites() {
       })
       .catch((requestError) => {
         if (active) setError(requestError.message)
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
       })
     return () => {
       active = false
@@ -67,7 +72,9 @@ function CustomerFavorites() {
       </section>
       {error && <p className="favorites-error">{error}</p>}
 
-      {favorites.length > 0 ? (
+      {isLoading ? (
+        <LoadingState label="Loading favorite salons…" skeleton />
+      ) : favorites.length > 0 ? (
         <section className="favorites-results" aria-live="polite">
           <div className="favorites-results__heading">
             <h2>{favorites.length} saved salons</h2>

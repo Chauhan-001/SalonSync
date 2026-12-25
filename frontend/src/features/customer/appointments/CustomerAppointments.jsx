@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react'
-import { useCachedApi } from '../../../hooks/useApi.js'
+import { useCallback, useMemo, useState } from 'react'
+import { useApi } from '../../../hooks/useApi.js'
 import { apiRequest } from '../../../services/api.js'
 import { formatTime } from '../../availabilityData.js'
 import './Appointments.css'
@@ -7,7 +7,7 @@ import AppointmentTabs from './components/AppointmentTabs.jsx'
 import AppointmentList from './components/AppointmentList.jsx'
 import AppointmentDetailModal from './components/AppointmentDetailModal.jsx'
 import RescheduleModal from './components/RescheduleModal.jsx'
-import { SkeletonCard } from '../../../components/ui/Skeleton.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 
 export default function CustomerAppointments() {
   const [activeTab, setActiveTab] = useState('upcoming')
@@ -18,18 +18,17 @@ export default function CustomerAppointments() {
   const [rescheduleDate, setRescheduleDate] = useState('')
   const [rescheduleTime, setRescheduleTime] = useState('')
 
-  const { data: appointmentsData, refetch: refetchAppointments, isLoading } = useCachedApi(
+  const { data: appointmentsData, refetch: refetchAppointments, isLoading } = useApi(
     async () => {
       const result = await apiRequest('/api/customer/appointments')
       return result.appointments.map((appointment) => ({
         ...appointment,
         time: formatTime(appointment.time),
       }))
-    },
-    'customer-appointments'
+    }
   )
 
-  const appointments = appointmentsData || []
+  const appointments = useMemo(() => appointmentsData || [], [appointmentsData])
 
   const filteredAppointments = appointments.filter(
     (appointment) => appointment.type === activeTab,
@@ -97,13 +96,11 @@ export default function CustomerAppointments() {
 
   return (
     <div className="appointments-page">
-      {isLoading && (
-        <div className="appointments-loading">
-          <SkeletonCard />
-        </div>
-      )}
-      {!isLoading && (
+      {isLoading && !appointmentsData ? (
+        <LoadingState label="Loading appointments…" skeleton />
+      ) : (
         <>
+          {isLoading && <LoadingState label="Refreshing appointments…" compact />}
           <section className="appointments-heading">
             <p className="customer-eyebrow">YOUR SCHEDULE</p>
             <h1>Appointments</h1>

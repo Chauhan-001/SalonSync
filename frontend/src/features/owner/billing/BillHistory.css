@@ -118,13 +118,6 @@
   background: #fff;
 }
 
-.bill-history-loading {
-  padding: 40px;
-  text-align: center;
-  color: #81777d;
-  font-size: 13px;
-}
-
 .bill-history-table {
   width: 100%;
   border-collapse: collapse;

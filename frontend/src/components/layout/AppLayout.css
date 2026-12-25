@@ -144,12 +144,17 @@
   width: 36px;
   height: 36px;
   margin-right: 8px;
+  padding: 0;
   place-items: center;
   border: 0;
   border-radius: 50%;
   color: var(--dashboard-muted);
   background: #f4f1f2;
   cursor: pointer;
+}
+
+.app-header__bell svg {
+  display: block;
 }
 
 .app-header__dot {

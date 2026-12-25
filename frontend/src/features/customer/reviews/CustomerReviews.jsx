@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import { Heart } from 'lucide-react'
 import './Reviews.css'
 import Button from '../../../components/ui/Button.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 import { apiRequest } from '../../../services/api.js'
 
 function CustomerReviews() {
@@ -11,6 +12,7 @@ function CustomerReviews() {
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
@@ -28,6 +30,9 @@ function CustomerReviews() {
       })
       .catch((requestError) => {
         if (active) setError(requestError.message)
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
       })
     return () => {
       active = false
@@ -74,6 +79,10 @@ function CustomerReviews() {
       {error && <p className="reviews-error">{error}</p>}
       {success && <p className="reviews-success">{success}</p>}
 
+      {isLoading ? (
+        <LoadingState label="Loading reviews…" skeleton />
+      ) : (
+        <>
       <section className="reviews-summary">
         <div className="reviews-summary__rating">
           <span className="reviews-summary__average">{averageRating}</span>
@@ -171,6 +180,8 @@ function CustomerReviews() {
           </div>
         )}
       </section>
+        </>
+      )}
     </div>
   )
 }

@@ -18,10 +18,10 @@
   top: 0;
   right: 0;
   left: 0;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
   height: 76px;
   align-items: center;
+  justify-content: space-between;
   padding: 0 34px;
   border-bottom: 1px solid #e8e3e5;
   background: rgb(255 255 255 / 94%);
@@ -57,17 +57,20 @@
   letter-spacing: 0.7px;
 }
 
-.owner-header__center {
+.owner-header__actions {
   position: relative;
   display: flex;
-  justify-content: center;
+  align-items: center;
+  gap: 10px;
 }
 
-.owner-header__center button {
+.owner-header__actions button {
   position: relative;
   display: grid;
   width: 36px;
   height: 36px;
+  margin-right: 8px;
+  padding: 0;
   place-items: center;
   border: 0;
   border-radius: 50%;
@@ -76,7 +79,11 @@
   cursor: pointer;
 }
 
-.owner-header__center button i {
+.owner-header__actions button svg {
+  display: block;
+}
+
+.owner-header__actions button i {
   position: absolute;
   top: 7px;
   right: 7px;
@@ -90,8 +97,7 @@
 .owner-header__notifications {
   position: absolute;
   top: 48px;
-  left: 50%;
-  transform: translateX(-50%);
+  right: 110px;
   display: grid;
   width: 245px;
   gap: 7px;
@@ -101,11 +107,6 @@
   background: #fff;
   box-shadow: 0 16px 35px rgb(64 43 58 / 14%);
   pointer-events: none;
-}
-
-.owner-header__profile-wrap {
-  display: flex;
-  justify-content: flex-end;
 }
 
 .owner-header__profile-link {
@@ -208,36 +209,6 @@
   border-top: 1px solid #eee9eb;
 }
 
-.owner-sidebar__tip {
-  display: grid;
-  gap: 3px;
-  padding: 16px;
-  border-radius: 12px;
-  background: #f8f4f5;
-}
-
-.owner-sidebar__tip > span {
-  display: grid;
-  width: 24px;
-  height: 24px;
-  margin-bottom: 5px;
-  place-items: center;
-  border-radius: 8px;
-  color: #fff;
-  background: #56374f;
-  font-size: 11px;
-}
-
-.owner-sidebar__tip strong {
-  font-size: 12px;
-}
-
-.owner-sidebar__tip small {
-  color: #81777d;
-  font-size: 10px;
-  line-height: 1.4;
-}
-
 .owner-shell__main {
   min-height: 100vh;
   margin-left: 224px;
@@ -289,10 +260,6 @@
 
   .owner-sidebar__link span {
     font-size: 16px;
-  }
-
-  .owner-sidebar__tip {
-    display: none;
   }
 
   .owner-shell__main {

@@ -56,7 +56,7 @@ function OwnerHeader({ user }) {
       </Link>
 
       <div
-        className="owner-header__center"
+        className="owner-header__actions"
         onMouseLeave={() => setShowNotifications(false)}
       >
         <button
@@ -65,7 +65,7 @@ function OwnerHeader({ user }) {
           aria-expanded={showNotifications}
           onClick={() => setShowNotifications((visible) => !visible)}
         >
-          <span aria-hidden="true"><Bell size={18} /></span>
+          <Bell size={18} aria-hidden="true" />
           {(notificationData.upcoming > 0 ||
             notificationData.activeServices > 0) && <i />}
         </button>
@@ -79,9 +79,6 @@ function OwnerHeader({ user }) {
             <span>{notificationData.activeServices} active service{notificationData.activeServices === 1 ? '' : 's'}</span>
           </div>
         )}
-      </div>
-
-      <div className="owner-header__profile-wrap">
         <Link
           className="owner-header__profile-link"
           to="/owner/profile"

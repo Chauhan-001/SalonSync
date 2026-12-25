@@ -88,7 +88,7 @@ function Header({ user }) {
           aria-expanded={showNotifications}
           onClick={() => setShowNotifications((visible) => !visible)}
         >
-          <span aria-hidden="true"><Bell size={18} /></span>
+          <Bell size={18} aria-hidden="true" />
           {(notificationData.upcoming > 0 ||
             notificationData.favorites > 0) && (
             <span className="app-header__dot" />

@@ -18,7 +18,7 @@ import ServiceSelection from './components/ServiceSelection.jsx'
 import CalendarSection from './components/CalendarSection.jsx'
 import TimeSelection from './components/TimeSelection.jsx'
 import BookingSummary from './components/BookingSummary.jsx'
-import { SkeletonCard } from '../../../components/ui/Skeleton.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 
 const weekDayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const monthFormatter = new Intl.DateTimeFormat('en-US', {
@@ -177,9 +177,7 @@ export default function CustomerBooking() {
   if (!salonData) {
     return (
       <div className="booking-page">
-        <div className="booking-loading">
-          <SkeletonCard />
-        </div>
+        <LoadingState label="Loading salon details…" skeleton />
       </div>
     )
   }
@@ -187,9 +185,7 @@ export default function CustomerBooking() {
   return (
     <div className="booking-page">
       {salonLoading && (
-        <div className="booking-loading">
-          <SkeletonCard />
-        </div>
+        <LoadingState label="Refreshing salon details…" compact />
       )}
       {bookingError && <p className="booking-error">{bookingError}</p>}
       {!salonLoading && (

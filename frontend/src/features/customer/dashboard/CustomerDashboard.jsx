@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import AppointmentCard from '../../../components/customer/AppointmentCard.jsx'
 import CustomerModal from '../../../components/customer/CustomerModal.jsx'
 import SalonCard from '../../../components/customer/SalonCard.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 import { apiRequest } from '../../../services/api.js'
 import { useApi } from '../../../hooks/useApi.js'
 import { formatTime, getGreeting } from '../../availabilityData.js'
@@ -14,7 +15,7 @@ function CustomerDashboard({ user }) {
   const firstName = user?.name?.split(' ')[0] || 'Asha'
   const [selectedAppointment, setSelectedAppointment] = useState(null)
 
-  const { data: dashboardData, error: apiError } = useApi(
+  const { data: dashboardData, error: apiError, isLoading } = useApi(
     async () => {
       const [appointmentResult, salonResult] = await Promise.all([
         apiRequest('/api/customer/appointments'),
@@ -65,6 +66,10 @@ function CustomerDashboard({ user }) {
         </button>
       </section>
 
+      {isLoading ? (
+        <LoadingState label="Loading your dashboard…" skeleton />
+      ) : (
+        <>
       <section className="customer-section">
         <div className="customer-section__heading">
           <div>
@@ -83,7 +88,7 @@ function CustomerDashboard({ user }) {
           />
         ))}
       </section>
-      {apiError && <p className="customer-dashboard-error">{apiError}</p>}
+      {apiError && <p className="customer-dashboard-error">{apiError.message}</p>}
 
       <section className="customer-section">
         <div className="customer-section__heading">
@@ -126,6 +131,8 @@ function CustomerDashboard({ user }) {
             <div><dt>Time</dt><dd>{selectedAppointment.time}</dd></div>
           </dl>
         </CustomerModal>
+      )}
+        </>
       )}
     </div>
   )

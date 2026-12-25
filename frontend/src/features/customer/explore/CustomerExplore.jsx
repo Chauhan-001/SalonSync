@@ -6,6 +6,7 @@ import { apiRequest } from '../../../services/api.js'
 import SearchBar from './components/SearchBar.jsx'
 import CategoryFilters from './components/CategoryFilters.jsx'
 import SalonGrid from './components/SalonGrid.jsx'
+import LoadingState from '../../../components/ui/LoadingState.jsx'
 
 const categories = ['All', 'Haircut', 'Facial', 'Spa', 'Makeup']
 
@@ -17,6 +18,7 @@ export default function CustomerExplore() {
   const [salons, setSalons] = useState([])
   const [favorites, setFavorites] = useState([])
   const [error, setError] = useState('')
+  const [isLoading, setIsLoading] = useState(true)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -32,6 +34,9 @@ export default function CustomerExplore() {
       })
       .catch((requestError) => {
         if (active) setError(requestError.message)
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
       })
     return () => {
       active = false
@@ -133,7 +138,9 @@ export default function CustomerExplore() {
           )}
         </div>
 
-        {filteredSalons.length > 0 ? (
+        {isLoading ? (
+          <LoadingState label="Loading salons…" skeleton />
+        ) : filteredSalons.length > 0 ? (
           <SalonGrid
             filteredSalons={filteredSalons}
             favoriteIds={favoriteIds}
