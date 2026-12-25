@@ -109,6 +109,55 @@
   color: #fff;
 }
 
+.owner-schedule-day--off:not(.owner-schedule-day--selected) {
+  border-color: #f0d4d8;
+  background: #fdf6f7;
+}
+
+.owner-schedule-day-toggle {
+  padding: 9px 16px;
+  border: 1px solid #56374f;
+  border-radius: 999px;
+  color: #56374f;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.owner-schedule-day-toggle--off {
+  border-color: #9a3d49;
+  color: #fff;
+  background: #9a3d49;
+}
+
+.owner-schedule-availability {
+  padding-bottom: 24px;
+}
+
+.owner-schedule-preview {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #eee9eb;
+}
+
+.owner-schedule-preview__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.owner-schedule-preview__list span {
+  padding: 6px 10px;
+  border: 1px solid #e8dfe3;
+  border-radius: 999px;
+  color: #56374f;
+  background: #faf6f1;
+  font-size: 10px;
+  font-weight: 700;
+}
+
 .owner-schedule-day-view {
   display: grid;
   gap: 14px;
@@ -116,9 +165,14 @@
 
 .owner-schedule-day-view__heading {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.owner-schedule-day-view__heading > div {
+  display: grid;
+  gap: 4px;
 }
 
 .owner-schedule-day-view__heading h2 {
@@ -231,6 +285,154 @@
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
+}
+
+.owner-settings-card__label {
+  color: #403640;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.owner-settings-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.owner-settings-days label {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  border: 1px solid #e8e3e5;
+  border-radius: 9px;
+  color: #56374f;
+  background: #fff;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.owner-settings-days input {
+  accent-color: #56374f;
+}
+
+.owner-settings-calendar__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0;
+}
+
+.owner-settings-calendar__toolbar button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #e8e3e5;
+  border-radius: 9px;
+  color: #56374f;
+  background: #fff;
+  cursor: pointer;
+}
+
+.owner-settings-calendar__toolbar button:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+.owner-settings-calendar__toolbar strong {
+  color: #31292f;
+  font-size: 12px;
+}
+
+.owner-settings-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.owner-settings-calendar button {
+  display: grid;
+  min-height: 38px;
+  place-items: center;
+  border: 1px solid #e8e3e5;
+  border-radius: 9px;
+  color: #56374f;
+  background: #fff;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.owner-settings-calendar button.owner-settings-calendar__date--closed {
+  border-color: #9a3d49;
+  color: #fff;
+  background: #9a3d49;
+}
+
+.owner-settings-calendar__hint {
+  display: block;
+  margin-top: 8px;
+  color: #81777d;
+  font-size: 9px;
+}
+
+.owner-settings-time-slots {
+  display: flex;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.owner-settings-time-slots input {
+  flex: 1;
+}
+
+.owner-settings-time-slots button {
+  min-height: 43px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: #56374f;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.owner-settings-time-slots__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.owner-settings-time-slots__list > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border-radius: 999px;
+  color: #56374f;
+  background: #f3eaed;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.owner-settings-time-slots__list button {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: #56374f;
+  cursor: pointer;
+  line-height: 1;
 }
 
 @media (max-width: 780px) {
