@@ -1,9 +1,9 @@
 import { memo, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Search, Bell } from 'lucide-react'
+import { Menu, Search, Bell } from 'lucide-react'
 import { apiRequest } from '../../services/api.js'
 
-function Header({ user }) {
+function Header({ user, onMenuToggle = () => {} }) {
   const [showNotifications, setShowNotifications] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [notificationData, setNotificationData] = useState({
@@ -55,10 +55,13 @@ function Header({ user }) {
 
   return (
     <header className="app-header">
-        <Link className="app-header__brand" to="/customer" aria-label="SalonSync home">
-          <img className="app-header__mark-img" src="/favicon.png" alt="SalonSync logo" />
-          <span>SalonSync</span>
-        </Link>
+      <Link className="app-header__brand" to="/customer" aria-label="SalonSync home">
+        <img className="app-header__mark-img" src="/favicon.svg" alt="SalonSync logo" />
+        <span>SalonSync</span>
+      </Link>
+      <button type="button" className="app-header__menu" aria-label="Menu" onClick={onMenuToggle}>
+        <span aria-hidden="true"><Menu size={20} /></span>
+      </button>
 
       <form
         className="app-header__search"
