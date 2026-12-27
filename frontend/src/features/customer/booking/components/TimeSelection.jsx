@@ -18,7 +18,10 @@ export default function TimeSelection({
               className={selectedTime === time ? 'booking-time--selected' : ''}
               aria-pressed={selectedTime === time}
               disabled={bookedTimes.includes(time)}
-              onClick={() => onSelectTime(time)}
+              onClick={() => {
+                if (bookedTimes.includes(time)) return
+                onSelectTime(time)
+              }}
             >
               {time}
             </button>

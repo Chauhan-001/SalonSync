@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { useCachedApi } from '../../../hooks/useApi.js'
 import { apiRequest } from '../../../services/api.js'
@@ -18,6 +18,7 @@ import ServiceSelection from './components/ServiceSelection.jsx'
 import CalendarSection from './components/CalendarSection.jsx'
 import TimeSelection from './components/TimeSelection.jsx'
 import BookingSummary from './components/BookingSummary.jsx'
+import BookingSuccess from './components/BookingSuccess.jsx'
 import LoadingState from '../../../components/ui/LoadingState.jsx'
 
 const weekDayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -39,8 +40,11 @@ export default function CustomerBooking() {
   const [detailService, setDetailService] = useState(null)
   const [monthOffset, setMonthOffset] = useState(0)
   const [bookingError, setBookingError] = useState('')
+  const [isConfirming, setIsConfirming] = useState(false)
+  const [bookingConfirmed, setBookingConfirmed] = useState(false)
+  const navigate = useNavigate()
 
-  const { data: salonData, error: salonError, isLoading: salonLoading } = useCachedApi(
+  const { data: salonData, error: salonError, isLoading: salonLoading, refetch } = useCachedApi(
     async () => {
       const result = await apiRequest(
         `/api/customer/salons/${encodeURIComponent(salonId)}`
@@ -112,7 +116,10 @@ export default function CustomerBooking() {
     return dateKey >= todayKey && availability.openDays.includes(dayName) && !availability.closedDates.includes(dateKey)
   }, [availability, todayKey])
 
-  const selectDate = useCallback((dateKey) => setSelectedDate(dateKey), [])
+  const selectDate = useCallback((dateKey) => {
+    setSelectedDate(dateKey)
+    setSelectedTime('')
+  }, [])
 
   const changeMonth = useCallback((nextOffset) => {
     setMonthOffset(nextOffset)
@@ -120,23 +127,27 @@ export default function CustomerBooking() {
   }, [])
 
   const confirmBooking = useCallback(async () => {
-    if (canConfirm) {
-      setBookingError('')
-      try {
-        await apiRequest('/api/customer/appointments', {
-          method: 'POST',
-          body: JSON.stringify({
-            ownerId: salonData.ownerId,
-            serviceIds: selectedServiceIds,
-            date: selectedDate,
-            time: selectedTime,
-          }),
-        })
-      } catch (requestError) {
-        setBookingError(requestError.message)
-      }
+    if (canConfirm || isConfirming) return
+    setIsConfirming(true)
+    setBookingError('')
+    try {
+      await apiRequest('/api/customer/appointments', {
+        method: 'POST',
+        body: JSON.stringify({
+          ownerId: salonData.ownerId,
+          serviceIds: selectedServiceIds,
+          date: selectedDate,
+          time: selectedTime,
+        }),
+      })
+      setBookingConfirmed(true)
+      // Refresh salon details so booked slots are removed from this session
+      await refetch()
+    } catch (requestError) {
+      setBookingError(requestError.message)
+      setIsConfirming(false)
     }
-  }, [canConfirm, salonData, selectedServiceIds, selectedDate, selectedTime])
+  }, [canConfirm, isConfirming, salonData, selectedServiceIds, selectedDate, selectedTime, refetch])
 
   const chooseService = useCallback((serviceId) => {
     setSelectedServiceIds((currentIds) =>
@@ -226,9 +237,21 @@ export default function CustomerBooking() {
               totalPrice={totalPrice}
               totalGST={totalGST}
               canConfirm={canConfirm}
+              isConfirming={isConfirming}
+              confirmed={bookingConfirmed}
               onConfirm={confirmBooking}
             />
           </div>
+          {bookingConfirmed && (
+            <BookingSuccess
+              salonName={salonData.name}
+              services={selectedServices}
+              date={date}
+              dateFormatter={dateFormatter}
+              time={selectedTime}
+              onClose={() => navigate('/customer/appointments')}
+            />
+          )}
           {detailService && (
             <ServiceDetailModal
               key={detailService.id}

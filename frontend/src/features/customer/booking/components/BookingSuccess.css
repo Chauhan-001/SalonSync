@@ -1,0 +1,118 @@
+.booking-success-modal {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 24px;
+}
+
+.booking-success-card {
+  width: min(100%, 420px);
+  padding: 32px 24px;
+  border-radius: 20px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.confirmation-icon {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 16px;
+}
+
+.confirmation-icon svg {
+  width: 100%;
+  height: 100%;
+  transform-origin: center;
+}
+
+.checkmark-circle {
+  stroke-dasharray: 226;
+  stroke-dashoffset: 226;
+  animation: circle-draw 0.8s ease-out forwards;
+}
+
+.checkmark-circle path {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: check-draw 0.6s ease-out 0.8s forwards;
+}
+
+@keyframes circle-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.confirmation-title {
+  margin: 0 0 8px;
+  color: #2e7d32;
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.confirmation-message {
+  margin: 0 0 24px;
+  color: #31292f;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.confirmation-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 24px;
+}
+
+.confirmation-detail {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #e8e3e5;
+  background: #faf6f1;
+}
+
+.confirmation-label {
+  color: #81777d;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.confirmation-value {
+  color: #28212a;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.confirmation-button {
+  width: 100%;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 999px;
+  background: #351b2d;
+  color: #faf6f1;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.confirmation-button:hover {
+  background: #24101b;
+}
+
+.confirmation-button:focus-visible {
+  outline: 2px solid #b98280;
+  outline-offset: 2px;
+}

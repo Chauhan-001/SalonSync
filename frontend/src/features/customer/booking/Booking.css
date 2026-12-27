@@ -724,3 +724,51 @@
     padding: 26px 22px;
   }
 }
+
+/* Booking confirmation button states */
+.booking-summary__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.booking-summary__confirm {
+  width: 100%;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 999px;
+  background: #351b2d;
+  color: #faf6f1;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.booking-summary__confirm:not(:disabled):hover {
+  background: #24101b;
+}
+
+.booking-summary__confirm.confirm-confirming {
+  background: #81777d;
+  cursor: not-allowed;
+}
+
+.confirm-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: confirm-spin 0.8s linear infinite;
+}
+
+@keyframes confirm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+

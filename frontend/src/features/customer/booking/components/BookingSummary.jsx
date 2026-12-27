@@ -8,6 +8,8 @@ export default function BookingSummary({
   totalPrice,
   totalGST,
   canConfirm,
+  isConfirming,
+  confirmed,
   onConfirm,
 }) {
   return (
@@ -46,14 +48,57 @@ export default function BookingSummary({
           <span>₹{totalGST.toFixed(2)}</span>
         </div>
       )}
-      <button
-        type="button"
-        disabled={!canConfirm}
-        onClick={onConfirm}
-      >
-        Confirm appointment
-      </button>
-      <small>Select one or more services, a date, and a time to continue.</small>
+      <div className="booking-summary__actions">
+        {confirmed ? (
+          <div className="confirmation-card">
+            <div className="confirmation-icon">
+              <svg className="checkmark" width="80" height="80" viewBox="0 0 80 80">
+                <circle
+                  cx="40"
+                  cy="40"
+                  r="36"
+                  stroke="#2e7d32"
+                  strokeWidth="3"
+                  fill="none"
+                />
+                <path
+                  d="M28 47 L37 56 L54 30"
+                  stroke="#2e7d32"
+                  strokeWidth="4"
+                  fill="none"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              <p className="confirmation-title">Appointment confirmed!</p>
+            </div>
+            <p className="confirmation-message">
+              Your appointment at <strong>{salonName}</strong> has been confirmed.
+            </p>
+          </div>
+        ) : (
+          <button
+            type="button"
+            disabled={!canConfirm || isConfirming}
+            onClick={onConfirm}
+            className={
+              isConfirming
+                ? 'booking-summary__confirm confirm-confirming'
+                : 'booking-summary__confirm'
+            }
+          >
+            {isConfirming ? (
+              <>
+                <span className="confirm-spinner"></span>
+                Confirming…
+              </>
+            ) : (
+              'Confirm appointment'
+            )}
+          </button>
+        )}
+        <small>Select one or more services, a date, and a time to continue.</small>
+      </div>
     </aside>
   )
 }
