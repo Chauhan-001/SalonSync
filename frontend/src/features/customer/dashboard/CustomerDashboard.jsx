@@ -28,8 +28,7 @@ function CustomerDashboard({ user }) {
         })),
         salons: salonResult.salons,
       }
-    },
-    []
+    }
   )
 
   const appointments = useMemo(() => dashboardData?.appointments || [], [

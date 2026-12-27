@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
-import { useCachedApi } from '../../../hooks/useApi.js'
+import { useApi } from '../../../hooks/useApi.js'
 import { apiRequest } from '../../../services/api.js'
 import './Booking.css'
 import {
@@ -44,7 +44,7 @@ export default function CustomerBooking() {
   const [bookingConfirmed, setBookingConfirmed] = useState(false)
   const navigate = useNavigate()
 
-  const { data: salonData, error: salonError, isLoading: salonLoading, refetch } = useCachedApi(
+  const { data: salonData, error: salonError, isLoading: salonLoading, refetch } = useApi(
     async () => {
       const result = await apiRequest(
         `/api/customer/salons/${encodeURIComponent(salonId)}`
@@ -56,8 +56,7 @@ export default function CustomerBooking() {
         color: 'linear-gradient(145deg, #d7bdc3, #8f6674)',
         rating: salon.rating || '4.9',
       }
-    },
-    `salon-${salonId}`
+    }
   )
 
   const availability = useMemo(

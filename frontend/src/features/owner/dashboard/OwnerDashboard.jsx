@@ -30,8 +30,7 @@ function OwnerDashboard({ user }) {
         appointments: dashboardResult.appointments,
         services: serviceResult.services,
       }
-    },
-    []
+    }
   )
 
   const dashboardStats = dashboardData?.stats || {
