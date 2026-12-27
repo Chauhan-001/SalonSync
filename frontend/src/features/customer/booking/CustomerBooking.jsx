@@ -127,7 +127,7 @@ export default function CustomerBooking() {
   }, [])
 
   const confirmBooking = useCallback(async () => {
-    if (canConfirm || isConfirming) return
+    if (!canConfirm || isConfirming) return
     setIsConfirming(true)
     setBookingError('')
     try {
